@@ -7,7 +7,7 @@
 ## Скачать
 
 - **Windows:** готовая сборка лежит в [Releases](../../releases/latest). Распакуй архив и запусти `CastleDefense.exe`, установка не нужна.
-- **Браузер:** скачай [`index.html`](index.html) и открой его в Chrome, Edge или Firefox. Это та же игра в одном файле: 20 уровней, герои, магазин, музыка. Юниты там нарисованы эмодзи, а прогресс хранится в браузере отдельно от Windows-версии.
+- **Браузер:** играй прямо по ссылке [alexmaster168.github.io/castle-defense](https://alexmaster168.github.io/castle-defense/) или скачай [`index.html`](index.html) и открой его в Chrome, Edge или Firefox. Это та же игра в одном файле: 20 уровней, герои, магазин, музыка. Юниты там нарисованы эмодзи, а прогресс хранится в браузере отдельно от Windows-версии.
 
 ![Браузерная версия](docs/screenshots/web.png)
 
