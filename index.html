@@ -2,55 +2,101 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Оборона Замка</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#15181f;color:#e8e8ee;font-family:"Segoe UI",system-ui,sans-serif;display:flex;justify-content:center;min-height:100vh;user-select:none}
-#wrap{display:flex;gap:12px;padding:12px;align-items:flex-start}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:#15181f;color:#e8e8ee;font-family:"Segoe UI",system-ui,sans-serif;user-select:none}
+#wrap{position:absolute;top:0;left:0;display:flex;gap:12px;padding:12px;align-items:flex-start;transform-origin:top left}
 #left{display:flex;flex-direction:column;gap:8px}
-#hud{display:flex;gap:18px;align-items:center;background:#232733;padding:8px 14px;border-radius:8px;font-size:17px}
-#hud b{font-weight:700}
+#hud{display:flex;gap:16px;align-items:center;background:#232733;padding:8px 12px;border-radius:8px;font-size:17px;height:46px}
 #hud .lv{color:#ff6b6b}#hud .gd{color:#ffd54a}
-#nextw{font-size:13px;color:#aab}
+#nextw{font-size:13px;color:#aab;max-width:300px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbtns{margin-left:auto;display:flex;gap:6px}
 button{font:inherit;cursor:pointer}
-.hb{background:#3a4152;color:#fff;border:0;border-radius:6px;padding:6px 12px;font-size:14px}
+.hb{background:#3a4152;color:#fff;border:0;border-radius:6px;padding:6px 11px;font-size:14px}
 .hb:hover{background:#4a5368}
-.hb:disabled{opacity:.4;cursor:default}
-#startBtn{background:#2e7d32}#startBtn:hover{background:#388e3c}
-canvas{border-radius:8px;display:block;cursor:crosshair;box-shadow:0 4px 24px #0008}
+.hb:disabled{opacity:.45;cursor:default}
+#startBtn{background:#2e7d32;min-width:170px}#startBtn:hover{background:#388e3c}#startBtn:disabled{background:#2a4a2c}
+canvas#cv{border-radius:8px;display:block;cursor:crosshair;box-shadow:0 4px 24px #0008}
+#items{display:flex;gap:8px;align-items:center;background:#232733;border-radius:8px;padding:6px 10px}
+#items .cr{font-size:20px;color:#4dd0e1;font-weight:700;min-width:90px}
+#items .lbl{font-size:12px;color:#99a;text-transform:uppercase;letter-spacing:1.2px;margin-right:6px}
+#itemBar{display:flex;gap:8px;flex:1}
+.item{flex:1;display:flex;gap:8px;align-items:center;background:#323846;border-radius:7px;padding:5px 8px;cursor:pointer;font-size:13px;line-height:1.2}
+.item:hover{background:#3d4556}.item.dis{opacity:.4;cursor:default}
+.item .ic{font-size:24px}.item small{color:#99a}
 #hint{font-size:12px;color:#889;padding:0 4px}
 #side{width:270px;display:flex;flex-direction:column;gap:8px}
 .panel{background:#232733;border-radius:8px;padding:10px}
 .panel h3{margin:0 0 8px;font-size:12px;color:#99a;text-transform:uppercase;letter-spacing:1.5px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
-.btn{background:#323846;border:2px solid transparent;border-radius:7px;color:#eee;padding:6px 4px;cursor:pointer;text-align:center;font-size:11px;position:relative;overflow:hidden;line-height:1.25}
+.btn{background:#323846;border:2px solid transparent;border-radius:7px;color:#eee;padding:5px 4px;cursor:pointer;text-align:center;font-size:11px;position:relative;overflow:hidden;line-height:1.25}
 .btn:hover{background:#3d4556}
 .btn.sel{border-color:#ffd54a;background:#454b3a}
 .btn.dis{opacity:.4}
-.btn .ic{font-size:24px;display:block;line-height:1.2}
+.btn .ic{font-size:22px;display:block;line-height:1.25}
 .btn .cost{color:#ffd54a;font-weight:700}
 .btn .key{position:absolute;top:2px;left:5px;font-size:10px;color:#889}
 .btn .cdo{position:absolute;left:0;bottom:0;width:100%;background:rgba(0,0,0,.65);pointer-events:none}
 .btn .cdt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;pointer-events:none;text-shadow:0 0 4px #000}
-#info{min-height:170px;font-size:13px;line-height:1.5}
+#info{height:224px;overflow-y:auto;font-size:13px;line-height:1.5}
 #info .t{font-size:16px;font-weight:700;margin-bottom:4px}
 #info .row{display:flex;justify-content:space-between;color:#bbc}
 #info .row b{color:#fff}
-#info .acts{display:flex;gap:6px;margin-top:8px}
+#info .acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
 #info .acts button{flex:1;border:0;border-radius:6px;padding:7px;color:#fff;font-size:13px}
+#info p{margin:4px 0}
 .up{background:#1565c0}.up:hover{background:#1e88e5}.up:disabled{background:#3a4152;opacity:.6}
 .sell{background:#a33}.sell:hover{background:#c44}
+.rep{background:#2e7d32}.rep:hover{background:#388e3c}.rep:disabled{background:#3a4152;opacity:.6}
+.spec{background:#6a1b9a}.spec:hover{background:#8e24aa}.spec:disabled{background:#3a4152;opacity:.6}
 .muted{color:#889;font-size:12px}
 label{font-size:13px;color:#bbc;display:flex;gap:6px;align-items:center;cursor:pointer}
-#overlay{position:fixed;inset:0;background:rgba(8,10,16,.82);display:flex;align-items:center;justify-content:center;z-index:9}
-#overlay .box{background:#232733;border-radius:12px;padding:26px 32px;max-width:640px;box-shadow:0 10px 50px #000}
-#overlay h1{margin:0 0 10px;font-size:30px}
+#overlay{position:fixed;inset:0;background:rgba(8,10,16,.84);display:flex;align-items:center;justify-content:center;z-index:9}
+#overlay .box{background:#232733;border-radius:12px;padding:24px 30px;box-shadow:0 10px 50px #000;overflow:auto}
+#overlay h1{margin:0 0 6px;font-size:32px}
+#overlay h2{margin:0 0 6px;font-size:22px}
 #overlay p{color:#bbc;line-height:1.5;margin:6px 0}
-#overlay .mons{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;font-size:13px;color:#ccd;margin:10px 0}
-#overlay .btns{display:flex;gap:10px;margin-top:16px}
-#overlay .btns button{background:#2e7d32;color:#fff;border:0;border-radius:8px;padding:10px 22px;font-size:17px}
-#overlay .btns button.alt{background:#3a4152}
+.ob{background:#2e7d32;color:#fff;border:0;border-radius:8px;padding:10px 22px;font-size:16px}
+.ob:hover{filter:brightness(1.15)}.ob:disabled{background:#3a4152;opacity:.6;cursor:default;filter:none}
+.ob.alt{background:#3a4152}.ob.teal{background:#00838f}.ob.orange{background:#ef6c00}.ob.purple{background:#6a1b9a}
+.btns{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.crys{color:#4dd0e1;font-weight:700;font-size:20px}
+.tabs{display:flex;gap:8px;align-items:stretch;margin:12px 0 6px}
+.tab{flex:1;background:#323846;border:0;border-radius:7px;color:#ccd;padding:6px 8px;font-size:13px;line-height:1.3}
+.tab.on{background:#1565c0;color:#fff}.tab:hover{filter:brightness(1.15)}
+.arrow{background:#3a4152;border:0;border-radius:7px;color:#fff;font-size:18px;padding:0 14px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:10px}
+.card{background:#2c3140;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:4px;font-size:13px;position:relative}
+.card canvas{width:100%;border-radius:6px;display:block}
+.card .nm{font-size:17px;font-weight:700;margin-top:4px}
+.card .ds{color:#aab;min-height:36px;font-size:12px}
+.card .rw{color:#4dd0e1;font-size:12px}
+.card .lock{position:absolute;left:0;right:0;top:10px;height:0;display:flex;justify-content:center}
+.card .lock span{font-size:40px;margin-top:40px}
+.stars{color:#ffd54a;font-size:18px;letter-spacing:2px}.stars .off{color:#555}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.shopc{background:#2c3140;border-radius:9px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start}
+.shopc .ic{font-size:30px}
+.shopc .bd{flex:1;font-size:12px;color:#aab}
+.shopc .bd b{color:#fff;font-size:15px}
+.pips{display:flex;gap:4px;margin:6px 0}.pips i{width:18px;height:6px;border-radius:3px;background:#1d2029}.pips i.on{background:#ffd54a}
+.hcards{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:12px}
+.hcard{background:#2c3140;border-radius:10px;padding:12px;font-size:12px;color:#aab;display:flex;flex-direction:column;gap:4px;border:2px solid transparent}
+.hcard.on{border-color:#ffd54a}
+.hcard .big{font-size:46px;text-align:center;line-height:1.2}
+.hcard .nm{font-size:16px;font-weight:700;color:#fff;text-align:center}
+.hcard .tl{text-align:center;color:#ffcc80}
+.hcard .row{display:flex;justify-content:space-between}.hcard .row b{color:#fff}
+.hcard .sp{flex:1}
+.fav{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.fav span{background:#2c3140;border-radius:6px;padding:3px 8px;font-size:13px}
+.warn{background:#4a2d14;border-radius:8px;padding:8px 12px;color:#ffcc80;font-size:13px;margin:8px 0}
+.intro{background:#1d2a3d;border-left:4px solid #64b5f6;border-radius:6px;padding:10px 14px;color:#cfe3ff;margin:10px 0;line-height:1.5}
+.outro{background:#2d2a14;border-left:4px solid #ffd54a;border-radius:6px;padding:10px 14px;color:#ffecb3;margin:10px 0;line-height:1.5}
 </style>
 </head>
 <body>
@@ -59,20 +105,24 @@ label{font-size:13px;color:#bbc;display:flex;gap:6px;align-items:center;cursor:p
     <div id="hud">
       <span>❤️ <b class="lv" id="lives">20</b></span>
       <span>💰 <b class="gd" id="gold">0</b></span>
-      <span>🌊 Волна <b id="wave">0</b><span id="wmax">/25</span></span>
+      <span>🌊 Волна <b id="wave">0</b><span id="wmax"></span></span>
       <span>💀 <b id="kills">0</b></span>
       <span id="nextw"></span>
-      <span style="margin-left:auto;display:flex;gap:6px">
-        <button class="hb" id="startBtn">▶ Волна (Пробел)</button>
+      <span class="hbtns">
+        <button class="hb" id="startBtn">▶ Волна</button>
         <button class="hb" id="speedBtn">x1</button>
         <button class="hb" id="pauseBtn">⏸</button>
+        <button class="hb" id="musicBtn" title="Музыка (M)">🎵</button>
+        <button class="hb" id="soundBtn" title="Звуки (N)">🔊</button>
+        <button class="hb" id="menuBtn">Меню</button>
       </span>
     </div>
     <canvas id="cv"></canvas>
-    <div id="hint">ЛКМ — построить / выбрать башню · ПКМ или Esc — отмена · 1-6 башни · Q W E R T Y спецсредства · U прокачать · X продать · P пауза</div>
+    <div id="items"><span class="cr">💎 <span id="crys">0</span></span><span class="lbl">Супертовары</span><div id="itemBar"></div></div>
+    <div id="hint">ЛКМ — построить / выбрать · ТАЩИ ГЕРОЯ мышкой · ПКМ/Esc — отмена · 1-7 башни · Q-Y спецсредства · F1-F4 супертовары · U прокачка · X продать · P пауза · M/N звук</div>
   </div>
   <div id="side">
-    <div class="panel"><h3>Башни</h3><div class="grid" id="shop"></div></div>
+    <div class="panel"><h3>Постройки</h3><div class="grid" id="shop"></div></div>
     <div class="panel"><h3>Спецсредства</h3><div class="grid3" id="abil"></div></div>
     <div class="panel" id="info"></div>
     <label><input type="checkbox" id="auto"> Авто-старт следующей волны</label>
@@ -82,692 +132,1451 @@ label{font-size:13px;color:#bbc;display:flex;gap:6px;align-items:center;cursor:p
 
 <script>
 'use strict';
-// ================== КОНСТАНТЫ ==================
-const COLS = 20, ROWS = 13, CS = 46, W = COLS * CS, H = ROWS * CS;
-const MAXW = 25, START_LIVES = 20, START_GOLD = 220;
-const cv = document.getElementById('cv');
-cv.width = W; cv.height = H;
-const ctx = cv.getContext('2d');
+// =====================================================================
+//  ДАННЫЕ
+// =====================================================================
+const COLS = 26, ROWS = 15, CS = 40, W = COLS * CS, H = ROWS * CS;
+const BASE_LIVES = 20, BASE_GOLD = 260, MAXLVL = 4, HERO_MAXLVL = 10, LPC = 4;
+const UPG_MULT = [0.8, 1.4, 2.2], MINE_INCOME = [25, 45, 70, 100];
+const RED_Y = ROWS - 16 / 46; // красная линия, в клетках
+const DPR = Math.min(2, window.devicePixelRatio || 1);
 
-// ================== ДОРОГА ==================
-const WP = [[3,-1],[3,2],[16,2],[16,5],[5,5],[5,8],[14,8],[14,10],[8,10],[8,13]];
-const PTS = WP.map(([c, r]) => ({ x: c * CS + CS / 2, y: r * CS + CS / 2 }));
-const SEG = []; let TOTAL = 0;
-for (let i = 0; i < PTS.length - 1; i++) {
-  const a = PTS[i], b = PTS[i + 1], l = Math.hypot(b.x - a.x, b.y - a.y);
-  SEG.push({ a, b, l, s: TOTAL }); TOTAL += l;
-}
-function posAt(d) {
-  if (d <= 0) return { x: PTS[0].x, y: PTS[0].y + d * 0 };
-  for (const s of SEG) if (d <= s.s + s.l) {
-    const t = (d - s.s) / s.l;
-    return { x: s.a.x + (s.b.x - s.a.x) * t, y: s.a.y + (s.b.y - s.a.y) * t };
-  }
-  const s = SEG[SEG.length - 1]; return { x: s.b.x, y: s.b.y };
-}
-const PATH = new Set();
-for (let i = 0; i < WP.length - 1; i++) {
-  let [c, r] = WP[i]; const [c2, r2] = WP[i + 1];
-  const dc = Math.sign(c2 - c), dr = Math.sign(r2 - r);
-  for (;;) {
-    if (r >= 0 && r < ROWS && c >= 0 && c < COLS) PATH.add(c + ',' + r);
-    if (c === c2 && r === r2) break;
-    c += dc; r += dr;
-  }
-}
-const RED_Y = H - 16;
-const D_RED = TOTAL - (PTS[PTS.length - 1].y - RED_Y);
+const LEVELS = [
+  { name: 'Зелёная долина', theme: 'grass', waves: 15, hpMul: .85, reward: 60, bonusGold: 0,
+    desc: 'Спокойное начало. Научись строить и держать дорогу.', story: 'Из чащи вышли гоблины — через порталы, которых тут отродясь не было. Король назначил тебя комендантом замка. Первая задача: удержать долину.',
+    wp: [[2,-1],[2,2],[22,2],[22,5],[4,5],[4,8],[21,8],[21,11],[11,11],[11,15]] },
+  { name: 'Жаркая пустыня', theme: 'desert', waves: 20, hpMul: 1.0, reward: 90, bonusGold: 0,
+    desc: 'Нетопыри и рыцари. Песок, жара и мало места у поворотов.', story: 'Караванные пути перерезаны. Над барханами кружат нетопыри, а с юга идут тёмные рыцари. Кто-то ими командует.',
+    wp: [[23,-1],[23,3],[3,3],[3,7],[23,7],[23,11],[13,11],[13,15]] },
+  { name: 'Ледяной перевал', theme: 'snow', waves: 25, hpMul: 1.15, reward: 130, bonusGold: 0,
+    desc: 'Петляющая дорога через ледник. Некроманты и големы.', story: 'Перевал — единственная дорога к северным рудникам. Разведчики видели некромантов: значит, порталы открывает магия смерти.',
+    wp: [[12,-1],[12,2],[3,2],[3,6],[19,6],[19,2],[24,2],[24,10],[6,10],[6,13],[16,13],[16,15]] },
+  { name: 'Огненный вулкан', theme: 'lava', waves: 30, hpMul: 1.3, reward: 200, bonusGold: 0,
+    desc: 'Финал главы. Змейка через лаву, 30 волн, Дракон и Лич вместе.', story: 'Порталы питаются жаром вулкана. Закроешь здешний — королевство вздохнёт свободно. Но первыми из лавы вылезут Дракон и Лич.',
+    wp: [[1,-1],[1,12],[5,12],[5,1],[9,1],[9,12],[13,12],[13,1],[17,1],[17,12],[21,12],[21,1],[24,1],[24,15]] },
+  { name: 'Туманное болото', theme: 'swamp', waves: 30, hpMul: 1.35, reward: 230, bonusGold: 40,
+    desc: 'Шаманы лечат из тумана, тролли вылезают из трясины.', story: 'Следы ведут в болото. Местные шаманы перешли на сторону врага и лечат монстров прямо в тумане.', favor: ['shaman','troll','goblin'],
+    wp: [[24,-1],[24,4],[14,4],[14,1],[4,1],[4,9],[18,9],[18,12],[8,12],[8,15]] },
+  { name: 'Осенний лес', theme: 'autumn', waves: 30, hpMul: 1.45, reward: 260, bonusGold: 40,
+    desc: 'Волчьи стаи носятся по листве. Ставь замедление.', story: 'Волчьи стаи гонят беженцев к замку. Держи дорогу, пока люди проходят за стену.', favor: ['wolf','orc'],
+    wp: [[6,-1],[6,3],[1,3],[1,8],[10,8],[10,3],[16,3],[16,10],[24,10],[24,13],[19,13],[19,15]] },
+  { name: 'Старое кладбище', theme: 'grave', waves: 32, hpMul: 1.5, reward: 290, bonusGold: 60,
+    desc: 'Нежить: призраки, скелеты, некроманты. Без магов не выжить.', story: 'На старом кладбище поднимается вся нежить края. Здесь прячется некромант Морвен — тот, кто открыл первые порталы.', favor: ['ghost','skeleton','necro'],
+    wp: [[13,-1],[13,2],[22,2],[22,6],[4,6],[4,10],[22,10],[22,13],[12,13],[12,15]] },
+  { name: 'Хрустальная пещера', theme: 'crystal', waves: 35, hpMul: 1.6, reward: 330, bonusGold: 60,
+    desc: 'Длинный серпантин, зато големы и рыцари идут толпой.', story: 'Морвен бежал в хрустальные пещеры. Големы из кристалла охраняют его логово. Пробейся — и узнаешь, кому он служит.', favor: ['golem','knight'],
+    wp: [[1,-1],[1,4],[24,4],[24,8],[1,8],[1,12],[24,12],[24,15]] },
+  { name: 'Пиратская бухта', theme: 'beach', waves: 35, hpMul: 1.7, reward: 370, bonusGold: 80,
+    desc: 'Орки-абордажники и стаи нетопырей с моря.', story: 'Морвен перед смертью назвал имя: Демон Азгар. Его флот уже у берегов — орки и нетопыри лезут из бухты.', favor: ['orc','bat','knight'],
+    wp: [[20,-1],[20,5],[8,5],[8,1],[3,1],[3,10],[13,10],[13,7],[23,7],[23,12],[17,12],[17,15]] },
+  { name: 'Небесная цитадель', theme: 'sky', waves: 38, hpMul: 1.8, reward: 420, bonusGold: 80,
+    desc: 'Небо чёрное от крыльев. Лучники и тесла — твои друзья.', story: 'Азгар поднял в небо целую крепость. Летуны атакуют со всех сторон — ставь лучников, тесла-башни и бери летающего героя.', favor: ['bat','ghost'],
+    wp: [[3,-1],[3,2],[10,2],[10,6],[3,6],[3,11],[12,11],[12,8],[17,8],[17,2],[23,2],[23,12],[19,12],[19,15]] },
+  { name: 'Тёмная бездна', theme: 'abyss', waves: 40, hpMul: 1.9, reward: 480, bonusGold: 100,
+    desc: 'Пять витков над пропастью. Всё, что ползает, ползёт сюда.', story: 'Под цитаделью — бездна, и из неё лезет всё, что Азгар держал в плену веками.', favor: ['necro','troll','shaman'],
+    wp: [[12,-1],[12,1],[2,1],[2,4],[23,4],[23,7],[2,7],[2,10],[23,10],[23,13],[13,13],[13,15]] },
+  { name: 'Трон Демона', theme: 'hell', waves: 40, hpMul: 2.0, reward: 600, bonusGold: 120,
+    desc: 'Последний бой главы. Рыцари, големы, Драконы и Личи без передышки.', story: 'Тронный зал Азгара. Последний портал горит прямо за его спиной. Победишь — королевство будет спасено. Наверное.', favor: ['knight','golem','necro','troll'],
+    wp: [[22,-1],[22,2],[2,2],[2,13],[6,13],[6,5],[18,5],[18,8],[10,8],[10,11],[24,11],[24,13],[14,13],[14,15]] },
+  { name: 'Облачные острова', theme: 'cloud', waves: 36, hpMul: 1.9, reward: 650, bonusGold: 140,
+    desc: 'Гарпии и нетопыри тучами. Наземных мало — бойцы скучают.', story: 'Азгар пал, но его крылатая армия жива. Королева гарпий собирает стаи над облачными островами.', favor: ['harpy','bat','wyvern'],
+    wp: [[4,-1],[4,3],[20,3],[20,6],[8,6],[8,10],[22,10],[22,13],[5,13],[5,15]] },
+  { name: 'Гнездовья гарпий', theme: 'cliff', waves: 38, hpMul: 1.95, reward: 700, bonusGold: 150,
+    desc: 'Виверны и гарпии с неба, орки по тропе снизу.', story: 'Гнездовья на скалах — отсюда взлетают гарпии и виверны. Разорим гнёзда — не будет новых крыльев.', favor: ['harpy','wyvern','orc'],
+    wp: [[21,-1],[21,3],[10,3],[10,1],[2,1],[2,12],[9,12],[9,7],[17,7],[17,12],[24,12],[24,15]] },
+  { name: 'Буревой пик', theme: 'storm', waves: 38, hpMul: 2.0, reward: 750, bonusGold: 160,
+    desc: 'Горгульи ломают башни с воздуха. Держи деньги на ремонт.', story: 'На буревом пике горгульи оживают от молний. Каменные летуны пикируют прямо на башни — чини и ставь их подальше.', favor: ['gargoyle','wyvern','knight'],
+    wp: [[13,-1],[13,1],[24,1],[24,5],[1,5],[1,9],[18,9],[18,12],[4,12],[4,15]] },
+  { name: 'Летающий город', theme: 'gold', waves: 40, hpMul: 2.05, reward: 820, bonusGold: 180,
+    desc: 'Жар-птицы и костяной дракон над золотыми крышами.', story: 'Летающий город гномов захвачен. Его золотые улицы — последний рубеж перед Расколом. Бей жар-птиц, пока не разлетелись искрами.', favor: ['firebird','gargoyle','harpy'],
+    wp: [[2,-1],[2,13],[8,13],[8,2],[14,2],[14,13],[20,13],[20,2],[24,2],[24,15]] },
+  { name: 'Пепельная пустошь', theme: 'ash', waves: 40, hpMul: 2.1, reward: 880, bonusGold: 200,
+    desc: 'Тролли и големы бредут сквозь пепел, сверху — жар-птицы.', story: 'Королева гарпий успела сказать одно: порталы открывает не Азгар, а Раскол — трещина между мирами. Путь к нему лежит через пепел.', favor: ['troll','golem','firebird'],
+    wp: [[23,-1],[23,2],[4,2],[4,5],[20,5],[20,8],[4,8],[4,11],[16,11],[16,15]] },
+  { name: 'Разлом миров', theme: 'rift', waves: 40, hpMul: 2.2, reward: 950, bonusGold: 220,
+    desc: 'Все виды летунов и некроманты. Костяные драконы чаще обычного.', story: 'Раскол миров. Здесь падают метеоры и бродят твари из чужих земель. Костяные драконы кружат над трещиной.', favor: ['wyvern','necro','gargoyle','ghost'],
+    wp: [[1,-1],[1,3],[11,3],[11,0],[18,0],[18,4],[24,4],[24,9],[14,9],[14,6],[5,6],[5,12],[20,12],[20,15]] },
+  { name: 'Звёздная обсерватория', theme: 'star', waves: 42, hpMul: 2.3, reward: 1050, bonusGold: 240,
+    desc: 'Призраки и рыцари идут под звёздами. Нужны маги.', story: 'Древняя обсерватория умеет закрыть Раскол звёздным светом. Её нужно удержать, пока маги готовят ритуал.', favor: ['ghost','knight','firebird','shaman'],
+    wp: [[12,-1],[12,2],[5,2],[5,5],[19,5],[19,2],[24,2],[24,8],[2,8],[2,12],[22,12],[22,15]] },
+  { name: 'Сердце Тьмы', theme: 'void', waves: 45, hpMul: 2.4, reward: 1300, bonusGold: 260,
+    desc: 'Финал сюжета. Все боссы, все летуны, вся тьма разом.', story: 'Сердце Тьмы — то, что питает Раскол. Всё, что осталось у врага, бросится на тебя разом. Выстоишь — и порталы закроются навсегда.', favor: ['golem','gargoyle','wyvern','necro','knight'],
+    wp: [[24,-1],[24,12],[20,12],[20,1],[16,1],[16,12],[12,12],[12,1],[8,1],[8,12],[4,12],[4,1],[1,1],[1,15]] },
+];
 
-// ================== ДАННЫЕ ==================
-const ETYPES = {
-  goblin: { name: 'Гоблин',  ic: '👺', hp: 40,   spd: 1.7,  arm: 0,    mr: 0,    gold: 5,   dmg: 1,  size: .75, atk: 8,  note: 'быстрый и хлипкий' },
-  wolf:   { name: 'Волк',    ic: '🐺', hp: 55,   spd: 2.6,  arm: 0,    mr: 0,    gold: 6,   dmg: 1,  size: .75, atk: 10, note: 'очень быстрый, ходит стаей' },
-  orc:    { name: 'Орк',     ic: '👹', hp: 120,  spd: 1.05, arm: .3,   mr: 0,    gold: 9,   dmg: 1,  size: .85, atk: 15, note: 'броня 30%' },
-  ghost:  { name: 'Призрак', ic: '👻', hp: 110,  spd: 1.3,  arm: .75,  mr: 0,    gold: 11,  dmg: 1,  size: .8,  atk: 10, ghost: true, note: 'физ. урон почти не берёт — бей магией' },
-  shaman: { name: 'Шаман',   ic: '🧙', hp: 150,  spd: .9,   arm: .1,   mr: .5,   gold: 14,  dmg: 2,  size: .85, atk: 10, heal: true, note: 'лечит соседей, маг. защита' },
-  troll:  { name: 'Тролль',  ic: '🧌', hp: 420,  spd: .65,  arm: .5,   mr: .1,   gold: 22,  dmg: 3,  size: 1.05, atk: 30, note: 'толстый, броня 50%' },
-  boss:   { name: 'Дракон',  ic: '🐉', hp: 3000, spd: .5,   arm: .4,   mr: .35,  gold: 150, dmg: 10, size: 1.5, atk: 90, boss: true, note: 'БОСС каждые 5 волн, −10 ❤' },
+const CHAPTERS = [
+  { num: 'I', name: 'Земли королевства', desc: 'Долины, пустыни, ледники и вулкан — учимся держать оборону.',
+    intro: 'Королевство Ардения жило спокойно сто лет. Но однажды ночью в лесах открылись багровые порталы, и из них хлынули монстры. Король вручает тебе ключи от пограничного замка: никто не должен пересечь красную линию.',
+    outro: 'Вулканический портал схлопнулся. Но в пепле нашли печать некроманта — порталы кто-то открывает нарочно.' },
+  { num: 'II', name: 'Тёмные края', desc: 'Болота, леса и подземелья. Враги крепче, награды жирнее.',
+    intro: 'По следам печати ты уходишь в тёмные края: болота, мёртвые леса, старые кладбища. Где-то там прячется некромант Морвен.',
+    outro: 'Морвен повержен в хрустальной пещере. Умирая, он прохрипел имя хозяина: Демон Азгар.' },
+  { num: 'III', name: 'За гранью', desc: 'Бухта, небо, бездна и сам Демон. Тут без прокачки делать нечего.',
+    intro: 'Азгар правит землями за гранью мира. Его флот, его летающая цитадель и его бездна — всё пойдёт на тебя.',
+    outro: 'Трон Демона пуст. Но порталы не закрылись... а в небе потемнело от крыльев.' },
+  { num: 'IV', name: 'Небесная война', desc: 'Гарпии, виверны, горгульи, жар-птицы. Бери летающих героев.',
+    intro: 'Крылатая армия Азгара осталась без хозяина и выбрала новую — Королеву гарпий. Теперь враг атакует с неба. Мечники тут бессильны: строй лучников, теслу и зови Валькирию, Грифона или Феникса.',
+    outro: 'Королева гарпий пала над летающим городом. Перед смертью она открыла правду: порталы рождает Раскол — трещина между мирами.' },
+  { num: 'V', name: 'Последний рассвет', desc: 'Путь к Расколу. Самые жирные враги и самые жирные награды.',
+    intro: 'Раскол растёт с каждым днём. Маги обсерватории знают ритуал, который его закроет, но им нужно время. Дай им это время.',
+    outro: 'Звёздный свет залил Сердце Тьмы, и Раскол закрылся. Над Арденией — первый за много лет спокойный рассвет. Спасибо, комендант. (Бесконечный режим ждёт, если руки чешутся.)' },
+];
+
+const HEROES = [
+  { id: 'knight', name: 'Рыцарь Артур', title: 'пеший, ближний бой', cost: 0, ic: '🦸', col: '#ffd54a',
+    hp: 700, dmg: 45, atkCd: .5, range: 0, speed: 3.2, blocks: 3, splash: 0, respawn: 15,
+    abil: 'Ярость героя', abilIc: '👊', abilDesc: 'Удар кулаком в землю: урон и оглушение всем вокруг героя.', abilR: 1.8, abilMul: 1, abilStun: 1.5,
+    desc: 'Держит до 3 врагов, бьёт по 3 целям сразу. Летунов не достаёт.' },
+  { id: 'archer', name: 'Лучница Лира', title: 'пешая, дальний бой', cost: 150, ic: '🧝‍♀️', col: '#9ccc65',
+    hp: 430, dmg: 30, atkCd: .42, range: 3.3, speed: 3.6, blocks: 0, splash: 0, respawn: 15, hitsAir: true, shot: 'arrow',
+    abil: 'Град стрел', abilIc: '🏹', abilDesc: 'Ливень стрел вокруг Лиры: урон и короткое оглушение всем, включая летунов.', abilR: 2.7, abilMul: .85, abilStun: .6,
+    desc: 'Стреляет издалека, бьёт летунов. Не держит врагов — ставь за спинами бойцов.' },
+  { id: 'valk', name: 'Валькирия Сигрун', title: 'ЛЕТАЕТ, копьё', cost: 250, ic: '🧚‍♀️', col: '#80d8ff',
+    hp: 640, dmg: 42, atkCd: .5, range: 0, speed: 4.4, blocks: 2, splash: 0, respawn: 12, fly: true, hitsAir: true,
+    abil: 'Небесное копьё', abilIc: '🔱', abilDesc: 'Молнии бьют ВСЕХ летунов на карте и врагов рядом с Валькирией.', abilR: 1.5, abilMul: 1.4, abilStun: 1.2, abilAirOnly: true,
+    desc: 'Летает и рубит летунов. Держит до 2 наземных. Быстрая.' },
+  { id: 'griffin', name: 'Грифон Буревестник', title: 'ЛЕТАЕТ, когти по площади', cost: 300, ic: '🦁', col: '#ffb74d',
+    hp: 720, dmg: 50, atkCd: .75, range: 0, speed: 5, blocks: 0, splash: 1, respawn: 12, fly: true, hitsAir: true,
+    abil: 'Пикирование', abilIc: '🌪️', abilDesc: 'Грифон падает камнем: огромный урон и долгое оглушение по площади.', abilR: 2.2, abilMul: 1.5, abilStun: 2.2,
+    desc: 'Самый быстрый. Когтями бьёт всех вокруг цели, летунов тоже. Врагов не держит.' },
+  { id: 'phoenix', name: 'Феникс Игнис', title: 'ЛЕТАЕТ, огненные шары', cost: 400, ic: '🕊️', filt: 'sepia(1) saturate(9) hue-rotate(-28deg) brightness(1.05)', col: '#ff7043',
+    hp: 520, dmg: 36, atkCd: .7, range: 2.8, speed: 4.2, blocks: 0, splash: .85, respawn: 6, fly: true, hitsAir: true, shot: 'fire',
+    abil: 'Огненная буря', abilIc: '🔥', abilDesc: 'Огненный вихрь вокруг Феникса жжёт всех — и наземных, и летунов.', abilR: 3, abilMul: 1.3, abilStun: .4,
+    desc: 'Огненные шары по площади, бьёт летунов. Возрождается из пепла за 6 сек.' },
+];
+const heroById = id => HEROES.find(h => h.id === id) || HEROES[0];
+
+const ENEMIES = {
+  goblin:   { name: 'Гоблин', ic: '👺', hp: 40, spd: 1.7, arm: 0, mr: 0, gold: 5, dmg: 1, size: .75, atk: 8, note: 'быстрый и хлипкий' },
+  wolf:     { name: 'Волк', ic: '🐺', hp: 55, spd: 2.6, arm: 0, mr: 0, gold: 6, dmg: 1, size: .75, atk: 12, note: 'очень быстрый, ходит стаей' },
+  orc:      { name: 'Орк', ic: '👹', hp: 120, spd: 1.05, arm: .3, mr: 0, gold: 9, dmg: 1, size: .85, atk: 18, note: 'броня 30%, крепко бьёт' },
+  bat:      { name: 'Нетопырь', ic: '🦇', hp: 70, spd: 2.1, arm: 0, mr: .2, gold: 7, dmg: 1, size: .72, atk: 0, fly: true, note: 'летает: мечники и герой не достанут' },
+  ghost:    { name: 'Призрак', ic: '👻', hp: 110, spd: 1.3, arm: .75, mr: 0, gold: 11, dmg: 1, size: .8, atk: 10, ghost: true, note: 'физ. урон почти не берёт — бей магией' },
+  skeleton: { name: 'Скелет', ic: '💀', hp: 70, spd: 1.25, arm: .25, mr: 0, gold: 3, dmg: 1, size: .72, atk: 12, note: 'встаёт по зову некромантов и Лича' },
+  shaman:   { name: 'Шаман', ic: '🧙', hp: 150, spd: .9, arm: .1, mr: .5, gold: 14, dmg: 2, size: .85, atk: 10, heal: true, note: 'лечит соседей, маг. защита' },
+  knight:   { name: 'Тёмный рыцарь', ic: '🤺', hp: 380, spd: 1.0, arm: .6, mr: .2, gold: 20, dmg: 2, size: .9, atk: 38, breaker: true, note: 'броня 60%, ломает башни по пути' },
+  troll:    { name: 'Тролль', ic: '🧌', hp: 480, spd: .65, arm: .5, mr: .1, gold: 24, dmg: 3, size: 1.05, atk: 34, breaker: true, note: 'толстый, крушит башни' },
+  necro:    { name: 'Некромант', ic: '🧛', hp: 260, spd: .85, arm: .1, mr: .45, gold: 24, dmg: 2, size: .85, atk: 12, summon: 'skeleton', summonCd: 6, summonN: 2, note: 'поднимает скелетов' },
+  golem:    { name: 'Голем', ic: '🗿', hp: 1100, spd: .5, arm: .65, mr: .2, gold: 40, dmg: 4, size: 1.15, atk: 55, breaker: true, split: 'stone', splitN: 2, note: 'каменный, раскалывается на 2 осколка' },
+  stone:    { name: 'Осколок', ic: '🪨', hp: 220, spd: .8, arm: .5, mr: .1, gold: 6, dmg: 1, size: .72, atk: 18, note: 'кусок голема' },
+  boss:     { name: 'Дракон', ic: '🐉', hp: 3000, spd: .5, arm: .4, mr: .35, gold: 150, dmg: 10, size: 1.5, atk: 95, boss: true, breaker: true, glow: '255,80,30', note: 'БОСС волн 5, 15, 25...' },
+  harpy:    { name: 'Гарпия', ic: '🦅', hp: 85, spd: 2.3, arm: 0, mr: .1, gold: 7, dmg: 1, size: .74, atk: 0, fly: true, note: 'быстрая летунья, стаями' },
+  wyvern:   { name: 'Виверна', ic: '🐲', hp: 420, spd: 1.15, arm: .45, mr: .2, gold: 22, dmg: 2, size: .95, atk: 0, fly: true, note: 'бронированный летун' },
+  gargoyle: { name: 'Горгулья', ic: '👿', filt: 'grayscale(1) brightness(1.15)', hp: 360, spd: 1.0, arm: .6, mr: .35, gold: 22, dmg: 2, size: .86, atk: 30, fly: true, breaker: true, note: 'каменный летун, пикирует на башни' },
+  firebird: { name: 'Жар-птица', ic: '🦜', filt: 'hue-rotate(-60deg) saturate(1.6)', hp: 300, spd: 1.6, arm: .1, mr: .5, gold: 18, dmg: 2, size: .86, atk: 0, fly: true, split: 'spark', splitN: 3, note: 'умирая, рассыпается на 3 искры' },
+  spark:    { name: 'Искра', ic: '✨', hp: 60, spd: 2.7, arm: 0, mr: .3, gold: 2, dmg: 1, size: .55, atk: 0, fly: true, note: 'осколок жар-птицы' },
+  bonedrake:{ name: 'Костяной дракон', ic: '🐉', filt: 'grayscale(1) brightness(1.7)', hp: 3600, spd: .6, arm: .35, mr: .4, gold: 220, dmg: 12, size: 1.5, atk: 80, boss: true, fly: true, breaker: true, summon: 'harpy', summonCd: 5, summonN: 2, glow: '100,255,230', note: 'ЛЕТАЮЩИЙ БОСС, зовёт гарпий' },
+  lich:     { name: 'Лич', ic: '☠️', hp: 4200, spd: .45, arm: .2, mr: .6, gold: 200, dmg: 10, size: 1.4, atk: 70, boss: true, summon: 'skeleton', summonCd: 4, summonN: 3, glow: '150,80,255', note: 'БОСС волн 10, 20, 30 — армия скелетов' },
 };
+for (const k in ENEMIES) ENEMIES[k].id = k;
 
-const TTYPES = {
-  archer: { name: 'Лучники',     ic: '🏹', cost: 60,  range: 3.3, cd: .55, dmg: 11, type: 'phys',  col: '#7cb342', desc: 'Быстро стреляют по одной цели. Дёшево и сердито.' },
-  sword:  { name: 'Мечники',     ic: '⚔️', cost: 80,  range: 1.6, cd: .8,  dmg: 26, type: 'phys',  col: '#b0bec5', cleave: 3, desc: 'Ближний бой: рубят сразу нескольких врагов. Ставь вплотную к дороге.' },
-  mage:   { name: 'Маги',        ic: '🔮', cost: 110, range: 2.9, cd: 1.1, dmg: 30, type: 'magic', col: '#ab47bc', splash: .9, desc: 'Магические сферы по площади. Броня не спасает — идеально против призраков.' },
-  cannon: { name: 'Пушка',       ic: '💣', cost: 130, range: 3.2, cd: 1.7, dmg: 48, type: 'phys',  col: '#8d6e63', splash: 1.2, desc: 'Медленно, но мощный взрыв по толпе.' },
-  frost:  { name: 'Ледяная',     ic: '❄️', cost: 90,  range: 2.6, cd: 1.0, dmg: 6,  type: 'magic', col: '#4fc3f7', splash: .9, slow: .45, slowT: 1.6, desc: 'Замедляет врагов по площади. Ставь перед мощными башнями.' },
-  tesla:  { name: 'Тесла-башня', ic: '⚡', cost: 160, range: 2.7, cd: 1.3, dmg: 22, type: 'magic', col: '#fdd835', chain: 4, desc: 'Молния перескакивает между врагами и коротко оглушает.' },
-};
-const TKEYS = Object.keys(TTYPES);
-const MAXLVL = 4;
-const UPG_MULT = [0.8, 1.4, 2.2];
+const TOWERS = [
+  { id: 'archer', name: 'Лучники', ic: '🏹', cost: 60, range: 3.3, cd: .55, dmg: 11, hp: 250, type: 'phys', col: '#7cb342',
+    desc: 'Быстро стреляют по одной цели. Достают летающих.',
+    specs: [['Снайперы', 'Дальность +60%, урон x2.6, целятся в самого толстого.'], ['Залп', 'Стреляют сразу по 3 целям.']] },
+  { id: 'sword', name: 'Казарма', ic: '⚔️', cost: 90, range: 1.8, cd: .9, dmg: 14, unitHp: 140, hp: 320, type: 'phys', col: '#b0bec5', barracks: true,
+    desc: 'Выпускает 3 мечников на дорогу. Они блокируют монстров и рубятся врукопашную. Павшие встают через 10 сек.',
+    specs: [['Паладины', 'Бойцы x2 HP и лечатся прямо в бою.'], ['Берсерки', 'Урон x2.2, бьют на 30% быстрее.']] },
+  { id: 'mage', name: 'Маги', ic: '🔮', cost: 110, range: 2.9, cd: 1.1, dmg: 30, hp: 220, splash: .9, type: 'magic', col: '#ab47bc',
+    desc: 'Магические сферы по площади. Броня не спасает — идеально против призраков и рыцарей.',
+    specs: [['Архимаг', 'Урон x2.2, взрыв сферы в 1.5 раза шире.'], ['Проклятие', 'Проклятые враги 3 сек получают +35% урона от всего.']] },
+  { id: 'cannon', name: 'Пушка', ic: '💣', cost: 130, range: 3.2, cd: 1.7, dmg: 48, hp: 350, splash: 1.2, type: 'phys', col: '#8d6e63',
+    desc: 'Медленно, но мощный взрыв по толпе.',
+    specs: [['Мортира', 'Дальность и радиус взрыва x1.6, урон x1.6.'], ['Картечь', 'Стреляет в 3 раза чаще, но слабее.']] },
+  { id: 'frost', name: 'Ледяная', ic: '❄️', cost: 90, range: 2.6, cd: 1.0, dmg: 6, hp: 250, splash: .9, slow: .45, slowT: 1.6, type: 'magic', col: '#4fc3f7',
+    desc: 'Замедляет врагов по площади. Ставь перед мощными башнями.',
+    specs: [['Вечная мерзлота', '25% шанс заморозить цель намертво на 1.2 сек.'], ['Буран', 'Ледяная аура: замедляет и ранит всех вокруг.']] },
+  { id: 'tesla', name: 'Тесла-башня', ic: '⚡', cost: 160, range: 2.7, cd: 1.3, dmg: 22, hp: 280, chain: 4, type: 'magic', col: '#fdd835',
+    desc: 'Молния перескакивает между врагами и коротко оглушает.',
+    specs: [['Шторм', 'Молния бьёт по +4 целям и прыгает дальше.'], ['Генератор', 'Урон x1.9, оглушение почти на секунду.']] },
+  { id: 'mine', name: 'Золотая шахта', ic: '⛏️', cost: 120, range: 0, cd: 0, dmg: 0, hp: 300, type: 'phys', col: '#ffca28', mine: true,
+    desc: 'Не стреляет, но после каждой волны приносит золото: 25 / 45 / 70 / 100 по уровням. Ставь подальше от дороги — монстры её ломают.' },
+];
+TOWERS.forEach(T => T.specCost = Math.round(T.cost * 2.6 / 5) * 5);
 
 const ABIL = [
   { id: 'tesla',  name: 'Тесла-разряд', ic: '🌩️', cd: 25, target: true,  key: 'Q', code: 'KeyQ', desc: 'Удар молнии с неба: цепь по 10 врагам, огромный урон и оглушение 1.5 сек.' },
-  { id: 'hero',   name: 'Супергерой',   ic: '🦸', cd: 45, target: false, key: 'W', code: 'KeyW', desc: 'Герой встаёт у красной линии, блокирует и рубит монстров 20 сек.' },
+  { id: 'slam',   name: 'Ярость героя', ic: '👊', cd: 20, target: false, key: 'W', code: 'KeyW', desc: 'Герой бьёт кулаком в землю: урон и оглушение всем вокруг него.' },
   { id: 'freeze', name: 'Заморозка',    ic: '🧊', cd: 35, target: false, key: 'E', code: 'KeyE', desc: 'Все враги на карте замедлены на 70% на 6 сек.' },
   { id: 'air',    name: 'Авиаудар',     ic: '✈️', cd: 40, target: true,  key: 'R', code: 'KeyR', desc: 'Бомбардировщик накрывает горизонтальную полосу ковром бомб.' },
   { id: 'meteor', name: 'Метеорит',     ic: '☄️', cd: 50, target: true,  key: 'T', code: 'KeyT', desc: 'Через 1.4 сек в точку падает метеорит. Колоссальный урон + оглушение.' },
-  { id: 'repair', name: 'Ремонт',       ic: '🛠️', cd: 90, target: false, key: 'Y', code: 'KeyY', desc: 'Чиним стену: +5 ❤ (не выше 20).' },
+  { id: 'repair', name: 'Ремонт',       ic: '🛠️', cd: 90, target: false, key: 'Y', code: 'KeyY', desc: 'Чиним всё: +5 жизней стене и полностью восстанавливаем все башни.' },
 ];
-const ABI = Object.fromEntries(ABIL.map(a => [a.id, a]));
 
-// ================== ВОЛНЫ ==================
-const hpMult = w => { const k = w - 1; return 1 + 0.22 * k + 0.022 * k * k; };
-const goldMult = w => 1 + 0.015 * (w - 1);
-const abilScale = () => 1 + Math.max(0, S.wave) * 0.15;
+const UPGRADES = [
+  { id: 'gold',  name: 'Казна',         ic: '🪙', baseCost: 30, maxRank: 5, desc: '+40 стартового золота на каждом уровне' },
+  { id: 'walls', name: 'Крепкие стены', ic: '❤️', baseCost: 30, maxRank: 5, desc: '+2 жизни стены' },
+  { id: 'dmg',   name: 'Острые клинки', ic: '⚔️', baseCost: 50, maxRank: 5, desc: '+8% урона всех башен и бойцов' },
+  { id: 'hero',  name: 'Ветеран',       ic: '🦸', baseCost: 40, maxRank: 5, desc: 'Герой начинает бой на 1 уровень выше' },
+  { id: 'cd',    name: 'Штаб',          ic: '🌩️', baseCost: 50, maxRank: 5, desc: 'Спецсредства перезаряжаются на 8% быстрее' },
+  { id: 'bank',  name: 'Банкир',        ic: '💼', baseCost: 40, maxRank: 5, desc: '+2% процентов на золото после волны (база 5%)' },
+];
+
+const ITEMS = [
+  { id: 'nuke',     name: 'Ядерный удар',      ic: '☢️', cost: 80, key: 'F1', desc: 'Все обычные враги на карте сгорают, боссы теряют 40% здоровья.' },
+  { id: 'goldrain', name: 'Золотой дождь',     ic: '💰', cost: 40, key: 'F2', desc: '+300 золота (+30 за каждую пройденную волну).' },
+  { id: 'shield',   name: 'Божественный щит',  ic: '🛡️', cost: 50, key: 'F3', desc: '25 сек стена не теряет жизни, сколько бы ни прорвалось.' },
+  { id: 'timestop', name: 'Остановка времени', ic: '⏳', cost: 60, key: 'F4', desc: 'Все враги на карте замирают на 8 сек (боссы на 4).' },
+];
+
+// =====================================================================
+//  ПРОГРЕСС (localStorage)
+// =====================================================================
+const PFX = 'cd2_';
+const Meta = {
+  g(k, d = 0) { const v = localStorage.getItem(PFX + k); return v === null ? d : +v || 0; },
+  s(k, v) { try { localStorage.setItem(PFX + k, v); } catch (e) {} },
+  get crystals() { return this.g('cr'); },
+  set crystals(v) { this.s('cr', Math.max(0, Math.round(v))); },
+  get unlocked() { return Math.min(LEVELS.length, Math.max(1, this.g('unl', 1))); },
+  set unlocked(v) { this.s('unl', Math.max(this.unlocked, v)); },
+  stars(l) { return this.g('st' + l); },
+  setStars(l, s) { if (s > this.stars(l)) this.s('st' + l, s); },
+  bestWave(l) { return this.g('bw' + l); },
+  setBestWave(l, w) { if (w > this.bestWave(l)) this.s('bw' + l, w); },
+  rank(id) { return this.g('up_' + id); },
+  items(id) { return this.g('it_' + id); },
+  addItem(id, n) { this.s('it_' + id, Math.max(0, this.items(id) + n)); },
+  upCost(u) { return u.baseCost * (this.rank(u.id) + 1); },
+  buyUpgrade(u) {
+    const r = this.rank(u.id);
+    if (r >= u.maxRank || this.crystals < this.upCost(u)) return false;
+    this.crystals -= this.upCost(u); this.s('up_' + u.id, r + 1); return true;
+  },
+  buyItem(it) { if (this.crystals < it.cost) return false; this.crystals -= it.cost; this.addItem(it.id, 1); return true; },
+  heroOwned(h) { return h.cost === 0 || this.g('h_' + h.id) === 1; },
+  get hero() { const h = heroById(localStorage.getItem(PFX + 'hsel') || 'knight'); return this.heroOwned(h) ? h.id : 'knight'; },
+  set hero(v) { this.s('hsel', v); },
+  buyHero(h) {
+    if (this.heroOwned(h) || this.crystals < h.cost) return false;
+    this.crystals -= h.cost; this.s('h_' + h.id, 1); return true;
+  },
+  reset() { Object.keys(localStorage).filter(k => k.startsWith(PFX)).forEach(k => localStorage.removeItem(k)); },
+};
+
+// =====================================================================
+//  ЗВУК: чиптюн-музыка и эффекты синтезируются в WebAudio, без файлов
+// =====================================================================
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const Sfx = {
+  SR: 22050, ac: null, clips: {}, last: {}, musicBuf: null, musicSrc: null, musicGain: null,
+  musicOn: localStorage.getItem(PFX + 'music') !== '0', soundOn: localStorage.getItem(PFX + 'sound') !== '0',
+  rng: mulberry32(7),
+  osc(type, ph) {
+    ph -= Math.floor(ph);
+    switch (type) { case 0: return Math.sin(ph * 2 * Math.PI); case 1: return ph < .5 ? 1 : -1; case 2: return 2 * ph - 1; default: return 1 - 4 * Math.abs(ph - .5); }
+  },
+  tone(buf, t0, dur, f0, f1, vol, type, atk = .004, rel = -1) {
+    const SR = this.SR, s0 = (t0 * SR) | 0, n = (dur * SR) | 0; let ph = 0;
+    for (let i = 0; i < n && s0 + i < buf.length; i++) {
+      if (s0 + i < 0) continue;
+      const k = i / n, t = i / SR;
+      ph += (f0 + (f1 - f0) * k) / SR;
+      let env = t < atk ? t / atk : 1;
+      env *= rel < 0 ? (1 - k) * (1 - k) : (t > dur - rel ? Math.max(0, (dur - t) / rel) : 1);
+      buf[s0 + i] += this.osc(type, ph) * vol * env;
+    }
+  },
+  noise(buf, t0, dur, vol, lp, hp = false, fadeIn = false) {
+    const SR = this.SR, s0 = (t0 * SR) | 0, n = (dur * SR) | 0; let y = 0, prev = 0;
+    for (let i = 0; i < n && s0 + i < buf.length; i++) {
+      const x = this.rng() * 2 - 1;
+      y += lp * (x - y);
+      let o = y;
+      if (hp) { o = y - prev; prev = y; }
+      const k = i / n, env = fadeIn ? Math.sin(k * Math.PI) : (1 - k) * (1 - k);
+      buf[s0 + i] += o * vol * env;
+    }
+  },
+  toBuffer(data, peak) {
+    let m = .0001; for (const v of data) m = Math.max(m, Math.abs(v));
+    const k = peak / m, b = this.ac.createBuffer(1, data.length, this.SR), ch = b.getChannelData(0);
+    for (let i = 0; i < data.length; i++) ch[i] = data[i] * k;
+    return b;
+  },
+  add(id, sec, f, peak = .85) { const b = new Float32Array((sec * this.SR) | 0); f(b); this.clips[id] = this.toBuffer(b, peak); },
+  init() {
+    if (this.ac) { if (this.ac.state === 'suspended') this.ac.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    this.ac = new AC();
+    this.fxGain = this.ac.createGain(); this.fxGain.gain.value = .8; this.fxGain.connect(this.ac.destination);
+    this.musicGain = this.ac.createGain(); this.musicGain.gain.value = .3; this.musicGain.connect(this.ac.destination);
+    this.makeSfx();
+    setTimeout(() => { this.musicBuf = this.makeMusic(); if (this.musicOn) this.startMusic(); }, 30);
+  },
+  startMusic() {
+    if (!this.ac || !this.musicBuf || this.musicSrc) return;
+    const s = this.ac.createBufferSource(); s.buffer = this.musicBuf; s.loop = true; s.connect(this.musicGain); s.start();
+    this.musicSrc = s;
+  },
+  stopMusic() { if (this.musicSrc) { this.musicSrc.stop(); this.musicSrc = null; } },
+  toggleMusic() { this.musicOn = !this.musicOn; localStorage.setItem(PFX + 'music', this.musicOn ? '1' : '0'); this.musicOn ? this.startMusic() : this.stopMusic(); },
+  toggleSound() { this.soundOn = !this.soundOn; localStorage.setItem(PFX + 'sound', this.soundOn ? '1' : '0'); },
+  play(id, vol = 1, gap = .06) {
+    if (!this.ac || !this.soundOn || !this.clips[id]) return;
+    const now = this.ac.currentTime;
+    if (this.last[id] !== undefined && now - this.last[id] < gap) return;
+    this.last[id] = now;
+    const s = this.ac.createBufferSource(), g = this.ac.createGain();
+    s.buffer = this.clips[id]; g.gain.value = vol; s.connect(g); g.connect(this.fxGain); s.start();
+  },
+  makeSfx() {
+    const T = this.tone.bind(this), N = this.noise.bind(this), A = this.add.bind(this);
+    A('arrow', .08, b => { N(b, 0, .06, .5, .9, true); T(b, 0, .05, 1800, 700, .25, 1); }, .35);
+    A('sword', .16, b => { T(b, 0, .14, 950, 900, .3, 1); T(b, 0, .12, 1420, 1400, .2, 1); N(b, 0, .05, .4, .8); }, .4);
+    A('magic', .25, b => { T(b, 0, .24, 400, 1100, .5, 0); T(b, 0, .22, 800, 2200, .2, 3); }, .45);
+    A('cannon', .35, b => { T(b, 0, .32, 110, 35, .9, 0); N(b, 0, .3, .7, .15); }, .7);
+    A('zap', .22, b => { T(b, 0, .2, 95, 70, .4, 2); N(b, 0, .2, .5, .6); }, .45);
+    A('ice', .2, b => { T(b, 0, .18, 2100, 1600, .3, 0); N(b, 0, .08, .3, .9, true); }, .4);
+    A('explode', .8, b => { N(b, 0, .75, 1, .07); T(b, 0, .5, 70, 28, .8, 0); }, .85);
+    A('coin', .24, b => { T(b, 0, .07, 988, 988, .3, 1, .002, .02); T(b, .07, .16, 1319, 1319, .3, 1); }, .35);
+    A('die', .14, b => { N(b, 0, .1, .5, .3); T(b, 0, .12, 300, 110, .3, 1); }, .35);
+    A('hit', .06, b => N(b, 0, .05, .5, .5), .3);
+    A('leak', .5, b => T(b, 0, .48, 220, 80, .6, 2), .6);
+    A('wave', 1.1, b => { for (const f of [220, 277, 330, 440]) T(b, 0, 1, f, f, .2, 2, .06, .35); }, .6);
+    A('build', .2, b => { T(b, 0, .16, 170, 60, .8, 0); N(b, 0, .1, .5, .2); }, .55);
+    A('levelup', .45, b => { const fs = [523, 659, 784, 1047]; for (let i = 0; i < 4; i++) T(b, i * .07, .16, fs[i], fs[i], .3, 1, .002, .05); }, .45);
+    A('slam', .7, b => { T(b, 0, .6, 95, 25, 1, 0); N(b, 0, .55, .9, .1); N(b, 0, .06, .6, .9); }, .85);
+    A('thunder', 1.1, b => { N(b, 0, .12, 1, .95); N(b, .03, 1, .9, .1); }, .85);
+    A('freeze', .7, b => { for (let i = 0; i < 7; i++) { const f = 1500 + this.rng() * 1100; T(b, i * .07, .2, f, f, .2, 0); } }, .45);
+    A('plane', 1.5, b => { N(b, 0, 1.45, .9, .05, false, true); T(b, 0, 1.45, 92, 78, .2, 2, .3, .5); }, .6);
+    A('destroy', .9, b => { N(b, 0, .85, 1, .1); T(b, 0, .4, 120, 40, .7, 0); for (let i = 0; i < 5; i++) N(b, .1 + i * .1, .06, .5, .7); }, .8);
+    A('click', .05, b => T(b, 0, .03, 1200, 1000, .3, 1), .25);
+    A('victory', 1.6, b => { const fs = [523, 659, 784, 1047, 784, 1047]; for (let i = 0; i < 6; i++) T(b, i * .14, i === 5 ? .8 : .2, fs[i], fs[i], .3, 1, .005, .1); }, .6);
+    A('defeat', 1.6, b => { const fs = [440, 415, 392, 330]; for (let i = 0; i < 4; i++) T(b, i * .3, i === 3 ? .9 : .3, fs[i], fs[i], .3, 2, .01, .15); }, .6);
+    A('nuke', 2.2, b => { N(b, 0, 2.1, 1, .04); T(b, 0, 1.5, 60, 20, 1, 0); N(b, 0, .2, .8, .9); }, .9);
+    A('summon', .4, b => { T(b, 0, .35, 200, 120, .3, 3); T(b, 0, .35, 303, 180, .2, 3); }, .4);
+  },
+  makeMusic() {
+    const T = this.tone.bind(this), N = this.noise.bind(this);
+    const midi = m => 440 * Math.pow(2, (m - 69) / 12);
+    const bpm = 132, beat = 60 / bpm, e8 = beat / 2, e16 = beat / 4, bars = 16, total = bars * 4 * beat;
+    const len = (total * this.SR) | 0, main = new Float32Array(len), pad = new Float32Array(len);
+    const prog = [[45, 1], [41, 0], [48, 0], [43, 0], [45, 1], [41, 0], [48, 0], [40, 0], [41, 0], [43, 0], [45, 1], [45, 1], [41, 0], [43, 0], [40, 0], [40, 0]];
+    const bassPat = [0, 0, 12, 0, 0, 0, 12, 7], arpA = [0, 1, 2, 1, 0, 1, 2, 3, 2, 1, 0, 1, 2, 3, 2, 1], melB = [3, 2, 1, 2, 0, 1, 2, 4];
+    for (let b = 0; b < bars; b++) {
+      const t0 = b * 4 * beat, [root, minor] = prog[b], third = minor ? 3 : 4, tones = [0, third, 7, 12, 12 + third];
+      for (let i = 0; i < 8; i++) { const f = midi(root + bassPat[i]); T(main, t0 + i * e8, e8 * .85, f, f, .32, 3, .005, .03); }
+      for (const iv of [0, third, 7]) {
+        const f = midi(root + 12 + iv);
+        T(pad, t0, 4 * beat, f, f, .09, 2, .25, .4);
+        T(pad, t0, 4 * beat, f * 1.006, f * 1.006, .06, 2, .25, .4);
+      }
+      if (b < 8) {
+        for (let i = 0; i < 16; i++) { const idx = b >= 4 ? arpA[15 - i] : arpA[i], f = midi(root + 24 + tones[idx]); T(main, t0 + i * e16, e16 * .7, f, f, .07, 1, .003, .02); }
+      } else {
+        for (let i = 0; i < 8; i++) {
+          const f = midi(root + 24 + tones[melB[i]]);
+          T(main, t0 + i * e8, e8 * .9, f, f * (i === 7 ? .97 : 1), .1, 1, .004, .04);
+          T(main, t0 + i * e8, e8 * .9, f * 2, f * 2, .025, 0, .004, .04);
+        }
+      }
+      for (let q = 0; q < 4; q++) {
+        const tq = t0 + q * beat;
+        if (q === 0 || q === 2) T(main, tq, .18, 150, 45, .7, 0);
+        if (q === 1 || q === 3) { N(main, tq, .14, .3, .5); T(main, tq, .08, 200, 160, .15, 3); }
+        N(main, tq, .03, .18, .95, true);
+        N(main, tq + e8, q === 3 ? .1 : .03, .14, .95, true);
+      }
+      if (b >= 8) T(main, t0 + 2.5 * beat, .16, 150, 45, .55, 0);
+    }
+    let y = 0;
+    for (let i = 0; i < len; i++) { y += .08 * (pad[i] - y); main[i] += y; }
+    return this.toBuffer(main, .8);
+  },
+};
+
+// =====================================================================
+//  ДОРОГА И ФОН
+// =====================================================================
+function makePath(wp) {
+  const pts = wp.map(([c, r]) => ({ x: c + .5, y: r + .5 }));
+  const segS = [], segL = []; let total = 0;
+  for (let i = 0; i < pts.length - 1; i++) { segS.push(total); const l = Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y); segL.push(l); total += l; }
+  const cells = new Set();
+  for (let i = 0; i < wp.length - 1; i++) {
+    let [c, r] = wp[i]; const [c2, r2] = wp[i + 1], dc = Math.sign(c2 - c), dr = Math.sign(r2 - r);
+    for (;;) {
+      if (r >= 0 && r < ROWS && c >= 0 && c < COLS) cells.add(c + ',' + r);
+      if (c === c2 && r === r2) break;
+      c += dc; r += dr;
+    }
+  }
+  const last = pts[pts.length - 1];
+  const dRed = total - (last.y - RED_Y);
+  const posAt = d => {
+    if (d <= 0) return { x: pts[0].x, y: pts[0].y };
+    for (let i = 0; i < segL.length; i++)
+      if (d <= segS[i] + segL[i]) { const t = (d - segS[i]) / segL[i]; return { x: pts[i].x + (pts[i + 1].x - pts[i].x) * t, y: pts[i].y + (pts[i + 1].y - pts[i].y) * t }; }
+    return { x: last.x, y: last.y };
+  };
+  const nearest = (x, y) => {
+    let best = 1e9, bp = pts[0];
+    for (let d = 0; d <= dRed; d += .05) { const p = posAt(d), dd = (p.x - x) ** 2 + (p.y - y) ** 2; if (dd < best) { best = dd; bp = p; } }
+    return bp;
+  };
+  return { pts, total, dRed, cells, posAt, nearest };
+}
+
+const THEMES = {
+  grass:  { c1: '#4f8a3c', c2: '#4a8338', bladeDark: '#1e4614', bladeLight: '#8cc85a', edge: '#6d5435', road: '#c4a06a', pebDark: '#785a32', pebLight: '#e6c896', wall: '#78787f', deco: ['#fff59d', '#f8bbd0', '#ffffff', '#b3e5fc'] },
+  desert: { c1: '#d9b96e', c2: '#d2b062', bladeDark: '#a07d3c', bladeLight: '#f2dca0', edge: '#6b5a46', road: '#9e8b73', pebDark: '#7d6b55', pebLight: '#c2b199', wall: '#a1887f', deco: ['#558b2f', '#689f38', '#8d6e63'] },
+  snow:   { c1: '#e9f1f8', c2: '#dfe9f3', bladeDark: '#a9bfd6', bladeLight: '#ffffff', edge: '#6f7f92', road: '#a9b8c8', pebDark: '#8a9bb0', pebLight: '#e0e8f0', wall: '#90a4ae', deco: ['#81d4fa', '#b3e5fc'] },
+  lava:   { c1: '#3b2c2c', c2: '#362727', bladeDark: '#1d1414', bladeLight: '#5a3d34', edge: '#120c0c', road: '#4e3f3a', pebDark: '#2e2422', pebLight: '#6d5a52', wall: '#5d4037', deco: ['#ff6d00', '#ffab00', '#ff3d00'], crack: '#ff3d00' },
+  swamp:  { c1: '#4a5a34', c2: '#45552f', bladeDark: '#26321a', bladeLight: '#7d9150', edge: '#3a3022', road: '#7a6a4a', pebDark: '#4d4230', pebLight: '#a8946a', wall: '#5f6b5a', deco: ['#c5e1a5', '#dce775', '#a1887f'], blob: '#2e4a3a', blobN: 22, blobR: 18 },
+  autumn: { c1: '#8a6a2c', c2: '#846528', bladeDark: '#5d3a12', bladeLight: '#d39a3a', edge: '#5a3e28', road: '#b08a5a', pebDark: '#6e5030', pebLight: '#e0c090', wall: '#7d6e64', deco: ['#ff7043', '#ffca28', '#d84315', '#8d6e63'], blob: '#a1451a', blobN: 30, blobR: 7 },
+  grave:  { c1: '#33403a', c2: '#2f3b35', bladeDark: '#18201b', bladeLight: '#55695c', edge: '#1a1a1e', road: '#6b6570', pebDark: '#3c3840', pebLight: '#9a94a0', wall: '#55555e', deco: ['#b39ddb', '#80cbc4', '#cfd8dc'], blob: '#8a8f96', blobN: 26, blobR: 5 },
+  crystal:{ c1: '#2c2a44', c2: '#28263f', bladeDark: '#16142a', bladeLight: '#4a4672', edge: '#121022', road: '#5a5470', pebDark: '#38334f', pebLight: '#8e86b0', wall: '#4e4a66', deco: ['#80deea', '#ce93d8', '#b388ff', '#84ffff'], blob: '#7c4dff', blobN: 18, blobR: 6, crack: '#18ffff' },
+  beach:  { c1: '#e8d39a', c2: '#e2cc92', bladeDark: '#c2a868', bladeLight: '#fff1c4', edge: '#8a7552', road: '#b89c70', pebDark: '#8f7650', pebLight: '#d8c49a', wall: '#a1887f', deco: ['#ffffff', '#ef9a9a', '#4dd0e1'], blob: '#29b6f6', blobN: 10, blobR: 22 },
+  sky:    { c1: '#9cc8ec', c2: '#96c2e8', bladeDark: '#6fa0cc', bladeLight: '#e3f2fd', edge: '#5c6f88', road: '#c8c4bc', pebDark: '#8c8880', pebLight: '#f0ece4', wall: '#b0bec5', deco: ['#ffffff', '#fff59d'], blob: '#ffffff', blobN: 16, blobR: 20, bladeA: .3 },
+  abyss:  { c1: '#16141c', c2: '#131118', bladeDark: '#060508', bladeLight: '#302a3c', edge: '#000000', road: '#3e3846', pebDark: '#24202a', pebLight: '#5e566a', wall: '#3a3540', deco: ['#7e57c2', '#5e35b1', '#e040fb'], blob: '#000000', blobN: 14, blobR: 16, crack: '#651fff' },
+  hell:   { c1: '#4a1712', c2: '#44140f', bladeDark: '#240806', bladeLight: '#7a2a1c', edge: '#140404', road: '#5a3a32', pebDark: '#30201c', pebLight: '#8a5a4e', wall: '#4e2a24', deco: ['#ff1744', '#ff9100', '#ffea00'], crack: '#ff6d00', blob: '#1a0505', blobN: 10, blobR: 12 },
+  cloud:  { c1: '#dbe9f7', c2: '#d4e3f3', bladeDark: '#b4c8e0', bladeLight: '#ffffff', edge: '#8aa0bc', road: '#f3e9c8', pebDark: '#c8b890', pebLight: '#fffbe8', wall: '#b0bec5', deco: ['#ffffff', '#fff9c4', '#e1f5fe'], blob: '#ffffff', blobN: 24, blobR: 22, bladeA: .25 },
+  cliff:  { c1: '#7d7468', c2: '#776e62', bladeDark: '#4e463c', bladeLight: '#a89e8e', edge: '#3a332b', road: '#b8a888', pebDark: '#6e6250', pebLight: '#d6c8aa', wall: '#6d6560', deco: ['#ffffff', '#a1887f', '#c5e1a5'], blob: '#4a4238', blobN: 22, blobR: 10 },
+  storm:  { c1: '#3c4654', c2: '#37414e', bladeDark: '#1e252e', bladeLight: '#5e6c7e', edge: '#161b22', road: '#6e7684', pebDark: '#434a56', pebLight: '#9aa3b0', wall: '#4f5866', deco: ['#80d8ff', '#e1f5fe'], blob: '#1c232c', blobN: 16, blobR: 14, crack: '#80d8ff' },
+  gold:   { c1: '#efe6d2', c2: '#e8dfca', bladeDark: '#cfc0a0', bladeLight: '#ffffff', edge: '#a08a52', road: '#e0bb5a', pebDark: '#b8902e', pebLight: '#fff0b0', wall: '#c8b88a', deco: ['#ffd600', '#ffffff', '#ffab00'], blob: '#ffd54f', blobN: 14, blobR: 8, bladeA: .3 },
+  ash:    { c1: '#5a5653', c2: '#55514e', bladeDark: '#38342f', bladeLight: '#7e7974', edge: '#2a2725', road: '#857b72', pebDark: '#5e5650', pebLight: '#aaa098', wall: '#5d5552', deco: ['#ff6d00', '#bdbdbd', '#ff9100'], blob: '#3a3633', blobN: 20, blobR: 12, crack: '#ff6d00' },
+  rift:   { c1: '#2a1838', c2: '#261533', bladeDark: '#140a1c', bladeLight: '#4a2c60', edge: '#0c0612', road: '#5a4668', pebDark: '#3a2a46', pebLight: '#8e74a0', wall: '#46344f', deco: ['#ea80fc', '#18ffff', '#b388ff'], blob: '#e040fb', blobN: 12, blobR: 9, crack: '#ea80fc' },
+  star:   { c1: '#141c3a', c2: '#121935', bladeDark: '#080c1c', bladeLight: '#2c3866', edge: '#05070f', road: '#4a5274', pebDark: '#2c3350', pebLight: '#8c94b8', wall: '#3a4260', deco: ['#ffffff', '#fff59d', '#b3e5fc', '#ffffff'], blob: '#3949ab', blobN: 10, blobR: 16 },
+  void:   { c1: '#120808', c2: '#0f0606', bladeDark: '#000000', bladeLight: '#3a1010', edge: '#000000', road: '#3e2a2a', pebDark: '#241616', pebLight: '#6e4848', wall: '#2e1a1a', deco: ['#ff1744', '#d50000', '#ffffff'], blob: '#000000', blobN: 16, blobR: 15, crack: '#ff1744' },
+};
+function rgba(hex, a = 1) { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; }
+function strSeed(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; }
+
+const bgCache = {};
+function levelBg(i) {
+  if (bgCache[i]) return bgCache[i];
+  const L = LEVELS[i], th = Object.assign({ bladeA: .45, blobR: 10, blobN: 0 }, THEMES[L.theme] || THEMES.grass);
+  const p = makePath(L.wp), P = CS, k = P / 32;
+  const c = document.createElement('canvas'); c.width = W * DPR; c.height = H * DPR;
+  const b = c.getContext('2d'); b.scale(DPR, DPR);
+  const R = mulberry32(strSeed(L.theme)), rr = (a, z) => a + (z - a) * R();
+  for (let cc = 0; cc < COLS; cc++) for (let r = 0; r < ROWS; r++) { b.fillStyle = (cc + r) % 2 ? th.c1 : th.c2; b.fillRect(cc * P, r * P, P, P); }
+  for (let i = 0; i < th.blobN; i++) {
+    const x = R() * W, y = R() * H, rad = th.blobR * k * rr(.6, 1.3);
+    b.fillStyle = rgba(th.blob, .35); b.beginPath(); b.arc(x, y, rad, 0, 7); b.fill();
+    b.fillStyle = rgba(th.blob, .3); b.beginPath(); b.arc(x + rad * .3, y - rad * .2, rad * .55, 0, 7); b.fill();
+  }
+  b.lineCap = 'round';
+  if (th.crack) {
+    b.strokeStyle = rgba(th.crack, .55); b.lineWidth = 2.5 * k;
+    for (let i = 0; i < 26; i++) { const x = R() * W, y = R() * H; b.beginPath(); b.moveTo(x, y); b.lineTo(x + rr(-30, 30) * k, y + rr(-30, 30) * k); b.stroke(); }
+  }
+  b.lineWidth = 1.1 * k;
+  const bd = rgba(th.bladeDark, th.bladeA), bl = rgba(th.bladeLight, th.bladeA);
+  for (let i = 0; i < 1100; i++) {
+    const x = R() * W, y = R() * H;
+    b.strokeStyle = R() < .5 ? bd : bl; b.beginPath(); b.moveTo(x, y); b.lineTo(x + rr(-2, 2) * k, y - (2 + R() * 3) * k); b.stroke();
+  }
+  for (let i = 0; i < 60; i++) {
+    b.fillStyle = th.deco[i % th.deco.length]; b.beginPath(); b.arc(R() * W, R() * H, (L.theme === 'desert' ? 2.2 : 1.4) * k, 0, 7); b.fill();
+  }
+  b.lineJoin = 'round';
+  for (const [wd, col] of [[.92 * P, th.edge], [.78 * P, th.road]]) {
+    b.beginPath(); b.moveTo(p.pts[0].x * P, p.pts[0].y * P);
+    for (const q of p.pts) b.lineTo(q.x * P, q.y * P);
+    b.strokeStyle = col; b.lineWidth = wd; b.stroke();
+  }
+  const pd = rgba(th.pebDark, .45), pl = rgba(th.pebLight, .45);
+  for (let i = 0; i < 1200; i++) {
+    const q = p.posAt(R() * p.total);
+    b.fillStyle = R() < .5 ? pd : pl;
+    b.fillRect((q.x + rr(-.35, .35)) * P, (q.y + rr(-.35, .35)) * P, 1.5 * k, 1.5 * k);
+  }
+  const ry = RED_Y * P, gate = p.pts[p.pts.length - 1].x * P, bw = 22 * P / 46;
+  for (let x = 0; x < W; x += bw) {
+    if (Math.abs(x + bw / 2 - gate) < P * .5) continue;
+    b.fillStyle = th.wall; b.fillRect(x + .7 * k, ry + 1.5 * k, bw - 1.4 * k, H - ry);
+    b.fillStyle = '#5c5c63'; b.fillRect(x + .7 * k, ry + 5 * k, bw - 1.4 * k, .8 * k);
+  }
+  return bgCache[i] = c;
+}
+
+// =====================================================================
+//  ЭМОДЗИ-КЭШ
+// =====================================================================
+const EC = {};
+function emo(ic, sz, filt) {
+  const k = ic + '|' + sz + '|' + (filt || '');
+  if (EC[k]) return EC[k];
+  const c = document.createElement('canvas'), s = Math.ceil(sz * 1.45 * DPR);
+  c.width = c.height = s;
+  const g = c.getContext('2d');
+  if (filt) g.filter = filt;
+  g.font = (sz * DPR) + 'px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(ic, s / 2, s / 2 + sz * DPR * .06);
+  return EC[k] = c;
+}
+function drawEmo(ic, x, y, sz, filt) {
+  const c = emo(ic, Math.max(6, Math.round(sz)), filt), s = c.width / DPR;
+  ctx.drawImage(c, x - s / 2, y - s / 2, s, s);
+}
+
+// =====================================================================
+//  СОСТОЯНИЕ БОЯ
+// =====================================================================
+const cv = document.getElementById('cv');
+cv.width = W * DPR; cv.height = H * DPR; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+const ctx = cv.getContext('2d');
+const $ = id => document.getElementById(id);
+
+let levelIdx = 0, level = LEVELS[0], path = null, bg = null, S = null, nid = 1;
+let overlay = 'menu', menuPage = -1, heroesBack = 'menu', hover = null, overDelay = 0;
+const GOLD = '#ffd54a', BAD = '#ff6b6b', ORANGE = '#ff7043', GOOD = '#69f0ae';
+
+function loadLevel(i) { levelIdx = i; level = LEVELS[i]; path = makePath(level.wp); bg = levelBg(i); }
+
+function resetGame() {
+  const maxLives = BASE_LIVES + 2 * Meta.rank('walls');
+  S = {
+    maxWaves: level.waves, maxLives, lives: maxLives, gold: BASE_GOLD + (level.bonusGold || 0) + 40 * Meta.rank('gold'),
+    dmgMult: 1 + .08 * Meta.rank('dmg'), cdMult: 1 - .08 * Meta.rank('cd'), interest: .05 + .02 * Meta.rank('bank'),
+    wave: 0, kills: 0, bossKills: 0, speed: 1, towersLost: 0, inWave: false, over: false, paused: false, endless: false, started: false,
+    queue: [], nextWave: [], spawnT: 0, spawnGap: 1, time: 0, shake: 0, autoT: 0, freezeT: 0, shieldT: 0, nukeFlash: 0, timeStopFx: 0,
+    enemies: [], pending: [], towers: [], proj: [], parts: [], texts: [], bolts: [], rings: [], swings: [], planes: [], bombs: [], meteors: [], rubble: [],
+    hero: null, tomb: null, abCd: {}, sel: null, place: null, ability: null, selHero: false, dragging: false, dragMoved: false, dragStart: null,
+    banner: null, lastReward: 0, lastStars: 0,
+  };
+  S.nextWave = makeWave(1);
+  ABIL.forEach(a => S.abCd[a.id] = 0);
+  createHero(1 + Meta.rank('hero'));
+}
+
+function startLevel(i) {
+  loadLevel(i); resetGame();
+  S.started = true; overlay = null; hideOverlay(); lastInfo = '';
+  Sfx.play('click');
+}
+function goMenu() { overlay = 'menu'; menuPage = -1; overDelay = 0; if (S) { S.started = false; cancel(); } showMenu(); }
+
+// ---------- волны ----------
+const hpMult = w => { const k = w - 1; return level.hpMul * (1 + .24 * k + .024 * k * k); };
+const goldMult = w => 1 + .015 * (w - 1);
+const abilScale = () => 1 + Math.max(0, S.wave) * .15;
+const rint = n => Math.floor(Math.random() * n);
+
 function makeWave(w) {
-  const pool = [['goblin', 1, 1], ['orc', 2, 2.2], ['wolf', 3, 1.2], ['ghost', 6, 2.8], ['shaman', 8, 4], ['troll', 10, 7]];
-  const av = pool.filter(p => w >= p[1]);
-  let budget = 10 + w * 5 + w * w * 0.3;
+  let pool = [['goblin', 1, 1], ['orc', 2, 2.2], ['wolf', 3, 1.2], ['bat', 4, 1.8], ['ghost', 6, 2.8], ['skeleton', 7, 1.3],
+    ['shaman', 8, 4], ['knight', 9, 6], ['troll', 10, 7], ['necro', 11, 8], ['golem', 13, 14],
+    ['harpy', 5, 1.5], ['wyvern', 12, 5.5], ['gargoyle', 14, 6], ['firebird', 16, 7]];
+  const fav = level.favor || [];
+  const minLvl = { harpy: 1, wyvern: 5, gargoyle: 6, firebird: 8 };
+  pool = pool.filter(p => !(p[0] in minLvl) || levelIdx >= minLvl[p[0]] || fav.includes(p[0]));
+  const av = pool.filter(p => w >= (fav.includes(p[0]) ? Math.max(1, p[1] - 3) : p[1]));
+  const avFav = av.filter(p => fav.includes(p[0]));
+  let budget = 12 + w * 6 + w * w * .38;
   const list = [];
   while (budget > 0) {
-    const p = av[Math.random() * av.length | 0];
-    const n = 2 + (Math.random() * 4 | 0);
+    const p = avFav.length && Math.random() < .45 ? avFav[rint(avFav.length)] : av[rint(av.length)];
+    const n = 2 + rint(4);
     for (let i = 0; i < n && budget > 0; i++) { list.push(p[0]); budget -= p[2]; }
   }
-  if (w % 5 === 0) list.push('boss');
+  const sky = levelIdx >= 12;
+  if (w % 10 === 5) list.push(sky && w % 20 === 15 ? 'bonedrake' : 'boss');
+  if (levelIdx >= 8 && w >= 20 && w % 10 === 8) list.push(sky ? 'bonedrake' : 'boss');
+  if (w % 10 === 0) list.push('lich');
+  if (w === S.maxWaves && !S.endless) {
+    if (!list.includes('boss')) list.push('boss');
+    if (!list.includes('lich')) list.push('lich');
+    if (sky && !list.includes('bonedrake')) list.push('bonedrake');
+  }
   return list;
 }
 
-// ================== СОСТОЯНИЕ ==================
-let S, nid = 1;
-function reset() {
-  S = {
-    gold: START_GOLD, lives: START_LIVES, wave: 0, inWave: false, queue: [], nextWave: makeWave(1),
-    spawnT: 0, spawnGap: 1, enemies: [], towers: [], proj: [], parts: [], texts: [], bolts: [], rings: [],
-    bombs: [], planes: [], meteors: [], swings: [], hero: null, freezeT: 0, abCd: {},
-    sel: null, place: null, ability: null, speed: 1, paused: false, over: false, started: false,
-    time: 0, shake: 0, autoT: 0, kills: 0, banner: null, endless: false,
-  };
-  ABIL.forEach(a => S.abCd[a.id] = 0);
+function startWave() {
+  if (!S || S.inWave || S.over || !S.started || overlay) return;
+  S.wave++;
+  S.queue = S.nextWave;
+  S.nextWave = makeWave(S.wave + 1);
+  S.inWave = true; S.spawnT = 0; S.autoT = 0;
+  S.spawnGap = Math.max(.33, .95 - S.wave * .02);
+  const boss = S.queue.some(id => ENEMIES[id].boss);
+  banner('Волна ' + S.wave + (boss ? ' — БОСС!' : ''), boss ? ORANGE : '#fff');
+  Sfx.play('wave');
 }
 
-// ================== ЭМОДЗИ-КЭШ ==================
-const EC = {};
-function emo(ic, sz) {
-  const k = ic + sz;
-  if (EC[k]) return EC[k];
-  const c = document.createElement('canvas'), s = Math.ceil(sz * 1.45);
-  c.width = c.height = s;
-  const g = c.getContext('2d');
-  g.font = sz + 'px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
-  g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillText(ic, s / 2, s / 2 + sz * 0.06);
-  return EC[k] = c;
+function waveDone() {
+  S.inWave = false;
+  const bonus = 25 + S.wave * 5, inter = Math.min(150, Math.round(S.gold * S.interest));
+  let mines = 0;
+  for (const t of S.towers) if (t.T.mine) {
+    const g = MINE_INCOME[t.lvl - 1]; mines += g;
+    addText(t.x, t.y - .5, '+' + g, GOLD, 16); burst(t.x, t.y, 10, GOLD, 90);
+  }
+  S.gold += bonus + inter + mines;
+  for (const t of S.towers) { t.hpK = Math.min(1, t.hpK + .5); for (const u of t.units) if (!u.dead) u.hp = u.max; }
+  if (S.hero && !S.hero.dead) S.hero.hp = S.hero.max;
+  if (S.wave >= S.maxWaves && !S.endless) { victory(); return; }
+  banner('Волна отбита! +' + (bonus + inter + mines) + ' золота', GOLD, 'бонус ' + bonus + ' · проценты ' + inter + (mines ? ' · шахты ' + mines : ''));
+  Sfx.play('coin');
+  if ($('auto').checked) S.autoT = 3;
 }
-function drawEmo(ic, x, y, sz) { const c = emo(ic, Math.round(sz)); ctx.drawImage(c, x - c.width / 2, y - c.height / 2); }
 
-// ================== ФОН ==================
-const bg = document.createElement('canvas'); bg.width = W; bg.height = H;
-(function buildBg() {
-  const b = bg.getContext('2d');
-  for (let c = 0; c < COLS; c++) for (let r = 0; r < ROWS; r++) {
-    b.fillStyle = (c + r) % 2 ? '#4f8a3c' : '#4a8338';
-    b.fillRect(c * CS, r * CS, CS, CS);
-  }
-  for (let i = 0; i < 900; i++) {
-    const x = Math.random() * W, y = Math.random() * H;
-    b.strokeStyle = Math.random() < .5 ? 'rgba(30,70,20,.45)' : 'rgba(140,200,90,.35)';
-    b.lineWidth = 1.2; b.beginPath(); b.moveTo(x, y); b.lineTo(x + Math.random() * 4 - 2, y - 3 - Math.random() * 4); b.stroke();
-  }
-  for (let i = 0; i < 40; i++) {
-    const x = Math.random() * W, y = Math.random() * H;
-    b.fillStyle = ['#fff59d', '#f8bbd0', '#ffffff', '#b3e5fc'][i % 4];
-    b.beginPath(); b.arc(x, y, 1.8, 0, 7); b.fill();
-  }
-  const path = () => { b.beginPath(); b.moveTo(PTS[0].x, PTS[0].y); for (const p of PTS) b.lineTo(p.x, p.y); };
-  b.lineJoin = 'round'; b.lineCap = 'butt';
-  path(); b.strokeStyle = '#6d5435'; b.lineWidth = CS * .92; b.stroke();
-  path(); b.strokeStyle = '#c4a06a'; b.lineWidth = CS * .78; b.stroke();
-  for (let i = 0; i < 700; i++) {
-    const p = posAt(Math.random() * TOTAL);
-    const x = p.x + (Math.random() - .5) * CS * .7, y = p.y + (Math.random() - .5) * CS * .7;
-    b.fillStyle = Math.random() < .5 ? 'rgba(120,90,50,.35)' : 'rgba(230,200,150,.35)';
-    b.fillRect(x, y, 2, 2);
-  }
-  // стена замка под красной линией
-  for (let x = 0; x < W; x += 22) {
-    const px = PTS[PTS.length - 1].x;
-    if (Math.abs(x + 11 - px) < CS * .5) continue;
-    b.fillStyle = '#78787f'; b.fillRect(x + 1, RED_Y + 2, 20, H - RED_Y - 2);
-    b.fillStyle = '#5c5c63'; b.fillRect(x + 1, RED_Y + 8, 20, 1);
-  }
-})();
+function gameOver() {
+  S.over = true;
+  Meta.setBestWave(levelIdx, S.wave);
+  S.lastReward = (S.endless ? Math.max(0, S.wave - S.maxWaves) * 3 : S.wave * 2) + S.bossKills * 10;
+  Meta.crystals += S.lastReward;
+  overDelay = .6;
+  Sfx.play('defeat');
+}
 
-// ================== ХЕЛПЕРЫ ==================
-const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-function addText(x, y, txt, col, sz = 14) { S.texts.push({ x, y, txt, col, sz, life: 1, max: 1 }); }
-function burst(x, y, n, col, spd = 120) {
-  for (let i = 0; i < n; i++) {
+function victory() {
+  S.over = true;
+  S.lastStars = S.lives >= S.maxLives * .9 ? 3 : S.lives >= S.maxLives * .5 ? 2 : 1;
+  S.lastReward = level.reward + S.lastStars * 15 + S.bossKills * 10;
+  Meta.crystals += S.lastReward;
+  Meta.setStars(levelIdx, S.lastStars);
+  Meta.unlocked = levelIdx + 2;
+  Meta.setBestWave(levelIdx, S.wave);
+  overlay = 'victory'; showVictory();
+  Sfx.play('victory');
+}
+
+function continueEndless() { S.endless = true; S.over = false; S.bossKills = 0; overlay = null; hideOverlay(); }
+
+// ---------- хелперы ----------
+const dist = (ax, ay, bx, by) => Math.hypot(ax - bx, ay - by);
+function addText(x, y, txt, col, sz = 14) { S.texts.push({ x, y, txt, col, sz, life: 1 }); }
+function burst(x, y, n, col, spd = 120, grav = 0) {
+  spd /= 46;
+  for (let i = 0; i < n && S.parts.length < 800; i++) {
     const a = Math.random() * 6.28, v = spd * (.3 + Math.random());
-    S.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: .4 + Math.random() * .4, max: .8, col, sz: 2 + Math.random() * 3 });
+    S.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: .4 + Math.random() * .4, max: .8, col, sz: (2 + Math.random() * 3) / 46, grav });
   }
 }
 function ring(x, y, r, col, life = .35) { S.rings.push({ x, y, r, col, life, max: life }); }
-function banner(txt, col = '#fff') { S.banner = { txt, col, life: 2.4 }; }
+function swing(x, y, ang, r, life, col) { S.swings.push({ x, y, ang, r, life, max: life, col }); }
+function bolt(pts, life, col, w) { S.bolts.push({ pts, life, max: life, col, w }); }
+function banner(txt, col = '#fff', sub = null) { S.banner = { txt, col, sub, life: 2.4 }; }
 
 function hurt(e, dmg, type) {
   if (e.dead) return;
   const r = type === 'phys' ? e.T.arm : type === 'magic' ? e.T.mr : 0;
+  if (e.curseT > 0) dmg *= 1.35;
   e.hp -= dmg * (1 - r);
   e.flash = .08;
   if (e.hp <= 0) kill(e);
 }
 function kill(e) {
+  if (e.dead) return;
   e.dead = true;
   const g = Math.round(e.T.gold * goldMult(S.wave));
   S.gold += g; S.kills++;
-  addText(e.x, e.y - 12, '+' + g, '#ffd54a');
-  burst(e.x, e.y, e.T.boss ? 50 : 10, e.T.boss ? '#ff7043' : (e.T.ghost ? '#e0f7fa' : '#b71c1c'));
-  if (e.T.boss) { S.shake = .6; ring(e.x, e.y, CS * 3, '#ff7043', .7); }
+  addText(e.x, e.y - .26, '+' + g, GOLD);
+  burst(e.x, e.y, e.T.boss ? 50 : 10, e.T.boss ? ORANGE : (e.T.ghost ? '#e0f7fa' : '#b71c1c'));
+  Sfx.play('die', .5, .07);
+  if (e.T.boss) { S.bossKills++; S.shake = .6; ring(e.x, e.y, 3, ORANGE, .7); Sfx.play('explode'); }
+  if (e.T.split) for (let i = 0; i < e.T.splitN; i++) spawn(e.T.split, Math.max(0, e.d - .25 * i));
+  const h = S.hero;
+  if (h && !h.dead && dist(h.x, h.y, e.x, e.y) < Math.max(2.6, h.H.range + 1)) heroXp(e.T.gold);
 }
-function slowE(e, amt, t) {
-  e.slowA = e.slowT > 0 ? Math.max(e.slowA, amt) : amt;
-  e.slowT = Math.max(e.slowT, t);
-}
+function slowE(e, amt, t) { e.slowA = e.slowT > 0 ? Math.max(e.slowA, amt) : amt; e.slowT = Math.max(e.slowT, t); }
 function chain(first, n, jump, dmg, type, stun) {
   const hit = [first]; let cur = first;
   for (let i = 1; i < n; i++) {
     let best = null, bd = jump;
-    for (const e of S.enemies) {
-      if (e.dead || hit.includes(e)) continue;
-      const d = dist(e, cur);
-      if (d < bd) { bd = d; best = e; }
-    }
+    for (const e of S.enemies) { if (e.dead || hit.includes(e)) continue; const d = dist(e.x, e.y, cur.x, cur.y); if (d < bd) { bd = d; best = e; } }
     if (!best) break;
     hit.push(best); cur = best;
   }
   const pts = hit.map(e => ({ x: e.x, y: e.y }));
-  for (const e of hit) { if (stun) e.stun = Math.max(e.stun, stun); hurt(e, dmg, type); }
+  for (const e of hit) { if (stun > 0) e.stun = Math.max(e.stun, stun); hurt(e, dmg, type); }
   return pts;
 }
 
-// ================== БАШНИ ==================
-function tstat(t) {
-  const T = TTYPES[t.type], l = t.lvl - 1;
-  return {
-    dmg: T.dmg * Math.pow(1.6, l), range: T.range * CS * (1 + .12 * l), cd: T.cd * Math.pow(.87, l),
-    splash: (T.splash || 0) * CS * (1 + .1 * l), slow: T.slow ? Math.min(.7, T.slow + .07 * l) : 0,
-    slowT: T.slowT || 0, chain: T.chain ? T.chain + l : 0, cleave: T.cleave ? T.cleave + l : 0,
+// ---------- башни ----------
+function stat(T, lvl, spec) {
+  const l = lvl - 1;
+  const s = {
+    dmg: T.dmg * Math.pow(1.6, l) * S.dmgMult, range: T.range * (1 + .12 * l), cd: T.cd * Math.pow(.87, l),
+    splash: (T.splash || 0) * (1 + .1 * l), slow: T.slow ? Math.min(.7, T.slow + .07 * l) : 0, slowT: T.slowT || 0,
+    chain: T.chain ? T.chain + l : 0, jump: 1.9, stun: T.id === 'tesla' ? .25 : 0,
+    unitHp: (T.unitHp || 0) * Math.pow(1.6, l), multi: 1, regen: 0, curse: 0, freeze: 0, strongest: false, aura: false,
   };
+  switch (T.id + spec) {
+    case 'archer1': s.range *= 1.6; s.dmg *= 2.6; s.cd *= 1.6; s.strongest = true; break;
+    case 'archer2': s.multi = 3; break;
+    case 'sword1': s.unitHp *= 2; s.regen = .03; break;
+    case 'sword2': s.dmg *= 2.2; s.cd *= .7; break;
+    case 'mage1': s.dmg *= 2.2; s.splash *= 1.5; break;
+    case 'mage2': s.curse = 3; s.dmg *= 1.3; break;
+    case 'cannon1': s.range *= 1.6; s.splash *= 1.6; s.dmg *= 1.6; s.cd *= 1.3; break;
+    case 'cannon2': s.cd *= .33; s.dmg *= .45; s.splash *= .7; break;
+    case 'frost1': s.freeze = .25; s.slow = Math.min(.8, s.slow + .1); break;
+    case 'frost2': s.aura = true; s.dmg *= 3; s.cd = .5; break;
+    case 'tesla1': s.chain += 4; s.jump *= 1.4; break;
+    case 'tesla2': s.dmg *= 1.9; s.stun = .9; break;
+  }
+  return s;
 }
-const upgCost = t => t.lvl >= MAXLVL ? 0 : Math.round(TTYPES[t.type].cost * UPG_MULT[t.lvl - 1]);
+const tstat = t => stat(t.T, t.lvl, t.spec);
+const upgCost = t => t.lvl >= MAXLVL ? 0 : Math.round(t.T.cost * UPG_MULT[t.lvl - 1]);
 const sellVal = t => Math.round(t.spent * .7);
+const repairCost = t => Math.ceil((1 - t.hpK) * t.spent * .35);
+const towerMaxHp = t => t.T.hp * (1 + .5 * (t.lvl - 1)) * (t.spec > 0 ? 1.3 : 1) * (1 + .08 * S.wave);
 const towerAt = (c, r) => S.towers.find(t => t.c === c && t.r === r);
-const canBuild = (c, r) => c >= 0 && r >= 0 && c < COLS && r < ROWS && !PATH.has(c + ',' + r) && !towerAt(c, r);
+const canBuild = (c, r) => c >= 0 && r >= 0 && c < COLS && r < ROWS && !path.cells.has(c + ',' + r) && !towerAt(c, r);
 
-function build(type, c, r) {
-  const T = TTYPES[type];
+const POST_OFF = [[-.32, -.15], [.32, -.15], [0, .28]];
+function setPost(u) { u.hx = u.owner.rx + POST_OFF[u.slot][0]; u.hy = u.owner.ry + POST_OFF[u.slot][1]; }
+function soldierStats(t, full) {
+  const st = tstat(t);
+  for (const u of t.units) {
+    const k = full || u.max <= 0 ? 1 : u.hp / u.max;
+    u.max = st.unitHp; u.hp = u.max * k; u.dmg = st.dmg; u.atkCd = st.cd; u.regen = st.regen;
+  }
+}
+function build(T, c, r) {
   if (!canBuild(c, r)) return false;
-  if (S.gold < T.cost) { addText(c * CS + CS / 2, r * CS, 'Мало золота!', '#ff6b6b'); return false; }
+  if (S.gold < T.cost) { addText(c + .5, r, 'Мало золота!', BAD); return false; }
   S.gold -= T.cost;
-  S.towers.push({ type, c, r, x: c * CS + CS / 2, y: r * CS + CS / 2, lvl: 1, cdT: 0, spent: T.cost, ang: -Math.PI / 2 });
-  ring(c * CS + CS / 2, r * CS + CS / 2, CS * .7, '#fff');
+  const t = { T, c, r, x: c + .5, y: r + .5, lvl: 1, spec: 0, spent: T.cost, cdT: 0, ang: -Math.PI / 2, hpK: 1, hitT: 0, rx: 0, ry: 0, units: [] };
+  S.towers.push(t);
+  if (T.barracks) {
+    const rp = path.nearest(t.x, t.y); t.rx = rp.x; t.ry = rp.y;
+    for (let i = 0; i < 3; i++) {
+      const u = { isHero: false, owner: t, slot: i, x: t.x, y: t.y, hx: 0, hy: 0, hp: 0, max: 0, dmg: 0, atkCd: .9, atkT: 0, respawnT: 0, hitT: 0, regen: 0, target: null, dead: false, moving: true };
+      setPost(u); t.units.push(u);
+    }
+    soldierStats(t, true);
+  }
+  ring(t.x, t.y, .7, '#fff');
+  Sfx.play('build');
   return true;
 }
 function upgradeSel() {
   const t = S.sel; if (!t || t.lvl >= MAXLVL) return;
   const c = upgCost(t);
-  if (S.gold < c) { addText(t.x, t.y - 20, 'Мало золота!', '#ff6b6b'); return; }
+  if (S.gold < c) { addText(t.x, t.y - .45, 'Мало золота!', BAD); return; }
   S.gold -= c; t.spent += c; t.lvl++;
-  ring(t.x, t.y, CS, '#ffd54a', .5); burst(t.x, t.y, 14, '#ffd54a', 90);
-  addText(t.x, t.y - 22, 'Уровень ' + t.lvl + '!', '#ffd54a');
+  if (t.T.barracks) soldierStats(t);
+  ring(t.x, t.y, 1, GOLD, .5); burst(t.x, t.y, 14, GOLD, 90);
+  addText(t.x, t.y - .5, 'Уровень ' + t.lvl + '!', GOLD);
+  Sfx.play('levelup');
+}
+function pickSpec(s) {
+  const t = S.sel; if (!t || t.lvl < MAXLVL || t.spec || !t.T.specs) return;
+  const c = t.T.specCost;
+  if (S.gold < c) { addText(t.x, t.y - .45, 'Мало золота!', BAD); return; }
+  S.gold -= c; t.spent += c; t.spec = s;
+  if (t.T.barracks) soldierStats(t);
+  ring(t.x, t.y, 1.3, GOLD, .7); burst(t.x, t.y, 30, GOLD, 140);
+  addText(t.x, t.y - .55, t.T.specs[s - 1][0] + '!', GOLD, 18);
+  Sfx.play('levelup');
+}
+function removeTower(t) {
+  S.towers = S.towers.filter(x => x !== t);
+  for (const u of t.units) release(u);
+  if (S.sel === t) S.sel = null;
 }
 function sellSel() {
   const t = S.sel; if (!t) return;
-  const v = sellVal(t); S.gold += v;
-  S.towers = S.towers.filter(x => x !== t);
-  addText(t.x, t.y - 10, '+' + v, '#ffd54a'); burst(t.x, t.y, 12, '#999');
-  S.sel = null;
+  const v = sellVal(t); S.gold += v; removeTower(t);
+  addText(t.x, t.y - .2, '+' + v, GOLD); burst(t.x, t.y, 12, '#999');
+  Sfx.play('coin'); S.sel = null;
+}
+function repairSel() {
+  const t = S.sel; if (!t || t.hpK >= 1) return;
+  const c = repairCost(t);
+  if (S.gold < c) { addText(t.x, t.y - .45, 'Мало золота!', BAD); return; }
+  S.gold -= c; t.hpK = 1; ring(t.x, t.y, .8, GOOD, .5); Sfx.play('build');
+}
+function damageTower(t, dmg) {
+  t.hpK -= dmg / towerMaxHp(t); t.hitT = .12;
+  if (t.hpK <= 0) {
+    removeTower(t); S.towersLost++;
+    S.rubble.push({ x: t.x, y: t.y, life: 8 });
+    burst(t.x, t.y, 30, '#8d6e63', 160);
+    addText(t.x, t.y - .5, 'Башня разрушена!', BAD, 16);
+    S.shake = Math.max(S.shake, .35);
+    Sfx.play('destroy');
+  }
 }
 
 function updateTowers(dt) {
   for (const t of S.towers) {
+    if (t.hitT > 0) t.hitT -= dt;
+    if (t.T.mine || t.T.barracks) continue;
     t.cdT -= dt;
     if (t.cdT > 0) continue;
     const st = tstat(t);
-    let tg = null;
-    const inR = [];
+    let tg = null; const inR = [];
     for (const e of S.enemies) {
       if (e.dead || e.d < 0) continue;
-      if (dist(e, t) <= st.range) { inR.push(e); if (!tg || e.d > tg.d) tg = e; }
+      if (dist(e.x, e.y, t.x, t.y) <= st.range) { inR.push(e); if (!tg || (st.strongest ? e.hp > tg.hp : e.d > tg.d)) tg = e; }
     }
     if (!tg) continue;
     t.cdT = st.cd;
     t.ang = Math.atan2(tg.y - t.y, tg.x - t.x);
-    const ox = t.x, oy = t.y - 10;
-    const P = { x: ox, y: oy, tgt: tg, tx: tg.x, ty: tg.y, dmg: st.dmg, type: TTYPES[t.type].type, splash: st.splash, slow: st.slow, slowT: st.slowT };
-    switch (t.type) {
-      case 'archer': S.proj.push({ ...P, spd: 640, kind: 'arrow' }); break;
-      case 'mage':   S.proj.push({ ...P, spd: 380, kind: 'orb' }); break;
-      case 'cannon': S.proj.push({ ...P, spd: 300, kind: 'ball' }); break;
-      case 'frost':  S.proj.push({ ...P, spd: 420, kind: 'ice' }); break;
-      case 'sword': {
-        inR.sort((a, b) => b.d - a.d);
-        inR.slice(0, st.cleave).forEach(e => hurt(e, st.dmg, 'phys'));
-        S.swings.push({ x: t.x, y: t.y, ang: t.ang, life: .18, max: .18, r: st.range * .8 });
+    const ox = t.x, oy = t.y - .22;
+    switch (t.T.id) {
+      case 'archer':
+        if (st.multi > 1) { inR.sort((a, b) => b.d - a.d); for (let i = 0; i < Math.min(st.multi, inR.length); i++) fire(t, st, inR[i], ox, oy, 13.9, 'arrow'); }
+        else fire(t, st, tg, ox, oy, st.strongest ? 20 : 13.9, 'arrow');
+        Sfx.play('arrow', .5); break;
+      case 'mage': fire(t, st, tg, ox, oy, 8.3, 'orb'); Sfx.play('magic', .45, .1); break;
+      case 'cannon': fire(t, st, tg, ox, oy, st.range > 4 ? 8 : 6.5, 'ball'); Sfx.play('cannon', .5, .1); break;
+      case 'frost':
+        if (st.aura) { for (const e of inR) { slowE(e, st.slow, st.slowT); hurt(e, st.dmg, 'magic'); } ring(t.x, t.y, st.range, '#b3e5fc', .5); Sfx.play('ice', .35, .2); }
+        else { fire(t, st, tg, ox, oy, 9.1, 'ice'); Sfx.play('ice', .3, .12); }
         break;
-      }
       case 'tesla': {
-        const pts = chain(tg, st.chain, CS * 1.9, st.dmg, 'magic', .25);
-        S.bolts.push({ pts: [{ x: ox, y: oy - 6 }, ...pts], life: .16, max: .16, col: '#fff59d', w: 2.5 });
-        break;
+        const pts = chain(tg, st.chain, st.jump, st.dmg, 'magic', st.stun);
+        pts.unshift({ x: ox, y: oy - .13 });
+        bolt(pts, .16, '#fff59d', t.spec === 2 ? 3.5 : 2.5);
+        Sfx.play('zap', .45, .1); break;
       }
     }
   }
 }
-
+function fire(t, st, tg, ox, oy, spd, kind) {
+  S.proj.push({ x: ox, y: oy, tgt: tg, tx: tg.x, ty: tg.y, dmg: st.dmg, type: t.T.type, splash: st.splash, slow: st.slow, slowT: st.slowT, curse: st.curse, freeze: st.freeze, spd, kind, ang: 0 });
+}
 function updateProj(dt) {
   for (const p of S.proj) {
     if (p.tgt && !p.tgt.dead) { p.tx = p.tgt.x; p.ty = p.tgt.y; }
     const dx = p.tx - p.x, dy = p.ty - p.y, dd = Math.hypot(dx, dy), step = p.spd * dt;
     p.ang = Math.atan2(dy, dx);
-    if (dd <= step) { impact(p); p.done = true; }
-    else { p.x += dx / dd * step; p.y += dy / dd * step; }
+    if (dd <= step) { impact(p); p.done = true; } else { p.x += dx / dd * step; p.y += dy / dd * step; }
   }
   S.proj = S.proj.filter(p => !p.done);
 }
+function applyOnHit(p, e) {
+  if (p.slow > 0) slowE(e, p.slow, p.slowT);
+  if (p.curse > 0) e.curseT = Math.max(e.curseT, p.curse);
+  if (p.freeze > 0 && Math.random() < p.freeze) e.stun = Math.max(e.stun, 1.2);
+}
 function impact(p) {
-  if (p.splash) {
-    for (const e of S.enemies) if (!e.dead && Math.hypot(e.x - p.tx, e.y - p.ty) <= p.splash) {
-      if (p.slow) slowE(e, p.slow, p.slowT);
-      hurt(e, p.dmg, p.type);
-    }
-    const col = p.kind === 'ice' ? '#b3e5fc' : p.kind === 'orb' ? '#e1bee7' : '#ffab40';
-    ring(p.tx, p.ty, p.splash, col, .3);
-    burst(p.tx, p.ty, p.kind === 'ball' ? 12 : 6, col, 100);
-  } else if (p.tgt && !p.tgt.dead) hurt(p.tgt, p.dmg, p.type);
+  if (p.splash > 0) {
+    for (const e of S.enemies) if (!e.dead && dist(e.x, e.y, p.tx, p.ty) <= p.splash) { applyOnHit(p, e); hurt(e, p.dmg, p.type); }
+    const col = p.kind === 'ice' ? '#b3e5fc' : p.kind === 'orb' ? (p.curse > 0 ? '#76ff03' : '#e1bee7') : '#ffab40';
+    ring(p.tx, p.ty, p.splash, col, .3); burst(p.tx, p.ty, p.kind === 'ball' ? 12 : 6, col, 100);
+  } else if (p.tgt && !p.tgt.dead) { applyOnHit(p, p.tgt); hurt(p.tgt, p.dmg, p.type); }
 }
 
-// ================== ВРАГИ ==================
-function spawn(type) {
-  const T = ETYPES[type], m = hpMult(S.wave);
-  S.enemies.push({ id: nid++, type, T, hp: T.hp * m, max: T.hp * m, d: -Math.random() * 8, x: PTS[0].x, y: PTS[0].y,
-    slowT: 0, slowA: 0, stun: 0, flash: 0, healT: 1.5, atkT: 0, dead: false });
+// ---------- враги ----------
+function spawn(id, d) {
+  const T = ENEMIES[id], m = hpMult(Math.max(1, S.wave)), pos = path.posAt(d);
+  S.pending.push({ id: nid++, T, hp: T.hp * m, max: T.hp * m, d, x: pos.x, y: pos.y, slowT: 0, slowA: 0, stun: 0, flash: 0, healT: 1.5, atkT: 0, sumT: 3, curseT: 0, rageT: 0, dead: false, rageUsed: false, blocker: null, rageTower: null });
 }
+function flushSpawns() { if (S.pending.length) { S.enemies.push(...S.pending); S.pending.length = 0; } }
+
 function updateEnemies(dt) {
-  const h = S.hero;
+  const atkMul = 1 + S.wave * .08;
   for (const e of S.enemies) {
     if (e.dead) continue;
     e.flash -= dt;
     if (e.slowT > 0) e.slowT -= dt;
-    let sp = e.T.spd * CS;
-    let sl = e.slowT > 0 ? e.slowA : 0;
+    if (e.curseT > 0) e.curseT -= dt;
+    let spd = e.T.spd, sl = e.slowT > 0 ? e.slowA : 0;
     if (S.freezeT > 0) sl = Math.max(sl, .7);
     if (e.T.boss) sl *= .5;
-    sp *= 1 - sl;
-    if (e.stun > 0) { e.stun -= dt; sp = 0; }
-    else if (h && e.d > h.d - CS * .75 && e.d < h.d + CS * .4) {
-      sp = 0; e.atkT -= dt;
-      if (e.atkT <= 0) { e.atkT = 1; h.hp -= e.T.atk * (1 + S.wave * .08); h.hitT = .1; }
+    spd *= 1 - sl;
+    if (e.stun > 0) { e.stun -= dt; spd = 0; }
+    else {
+      let b = e.blocker;
+      if (b && (b.dead || b.moving)) { e.blocker = null; b = null; }
+      let fighting = false;
+      if (!e.T.fly && b && dist(e.x, e.y, b.x, b.y) < .62) {
+        spd = 0; fighting = true; e.atkT -= dt;
+        if (e.atkT <= 0 && e.T.atk > 0) { e.atkT = 1; damageUnit(b, e.T.atk * atkMul); Sfx.play('hit', .4, .08); }
+      }
+      if (!fighting && e.T.breaker && e.d > 0) {
+        if (!e.rageTower && !e.rageUsed)
+          for (const t of S.towers) if (dist(e.x, e.y, t.x, t.y) < 1.2) { e.rageTower = t; e.rageT = e.T.boss ? 6 : 4; e.rageUsed = true; break; }
+        if (e.rageTower) {
+          const t = e.rageTower; e.rageT -= dt;
+          if (!S.towers.includes(t) || e.rageT <= 0) e.rageTower = null;
+          else {
+            spd = 0; e.atkT -= dt;
+            if (e.atkT <= 0) { e.atkT = 1; swing(e.x, e.y, Math.atan2(t.y - e.y, t.x - e.x), .55, .18, '#ff5252'); damageTower(t, e.T.atk * atkMul); Sfx.play('hit', .5, .08); }
+          }
+        }
+      }
     }
-    e.d += sp * dt;
-    const p = posAt(e.d); e.x = p.x; e.y = p.y;
+    e.d += spd * dt;
+    const p = path.posAt(e.d); e.x = p.x; e.y = p.y;
     if (e.T.heal) {
       e.healT -= dt;
       if (e.healT <= 0) {
-        e.healT = 1.5;
-        let any = false;
-        for (const o of S.enemies) if (!o.dead && o !== e && o.hp < o.max && dist(o, e) < CS * 1.6) { o.hp = Math.min(o.max, o.hp + o.max * .08); any = true; }
-        if (any) ring(e.x, e.y, CS * 1.6, '#69f0ae', .5);
+        e.healT = 1.5; let any = false;
+        for (const o of S.enemies) if (!o.dead && o !== e && o.hp < o.max && dist(o.x, o.y, e.x, e.y) < 1.6) { o.hp = Math.min(o.max, o.hp + o.max * .08); any = true; }
+        if (any) ring(e.x, e.y, 1.6, GOOD, .5);
+      }
+    }
+    if (e.T.summon && e.d > .5 && e.stun <= 0) {
+      e.sumT -= dt;
+      if (e.sumT <= 0) {
+        e.sumT = e.T.summonCd;
+        for (let i = 0; i < e.T.summonN; i++) spawn(e.T.summon, Math.max(0, e.d - .4 - .3 * i));
+        ring(e.x, e.y, 1.2, '#d500f9', .5); Sfx.play('summon', .5, .2);
       }
     }
     if (e.y >= RED_Y) {
       e.dead = true;
-      S.lives -= e.T.dmg; S.shake = Math.max(S.shake, e.T.boss ? .8 : .3);
-      addText(e.x, RED_Y - 16, '−' + e.T.dmg + ' ❤', '#ff5252', 18);
-      burst(e.x, RED_Y, 16, '#ff5252');
-      if (S.lives <= 0) { S.lives = 0; gameOver(); }
+      if (S.shieldT > 0) { addText(e.x, RED_Y - .35, 'Щит!', '#90caf9', 16); burst(e.x, RED_Y, 12, '#90caf9'); }
+      else {
+        S.lives -= e.T.dmg; S.shake = Math.max(S.shake, e.T.boss ? .8 : .3);
+        addText(e.x, RED_Y - .35, '−' + e.T.dmg + ' ❤', '#ff5252', 18); burst(e.x, RED_Y, 16, '#ff5252');
+        Sfx.play('leak', .7, .15);
+        if (S.lives <= 0 && !S.over) { S.lives = 0; gameOver(); }
+      }
     }
   }
   S.enemies = S.enemies.filter(e => !e.dead);
 }
 
-// ================== ГЕРОЙ ==================
-function updateHero(dt) {
-  const h = S.hero; if (!h) return;
-  h.t -= dt; h.atkT -= dt; h.hitT -= dt;
-  const near = S.enemies.filter(e => !e.dead && e.d > h.d - CS * .8 && e.d < h.d + CS * .45);
-  if (near.length) {
-    if (h.atkT <= 0) {
-      h.atkT = .35;
-      near.sort((a, b) => b.d - a.d);
-      const first = near[0];
-      near.slice(0, 3).forEach(e => hurt(e, h.dmg, 'true'));
-      S.swings.push({ x: h.x, y: h.y, ang: Math.atan2(first.y - h.y, first.x - h.x), life: .15, max: .15, r: CS * .8, col: '#ffd54a' });
-    }
-  } else {
-    let tg = null;
-    for (const e of S.enemies) if (!e.dead && e.d < h.d && e.d > 0 && (!tg || e.d > tg.d)) tg = e;
-    if (tg) h.d = Math.max(tg.d + CS * .55, h.d - CS * 2.8 * dt);
-    else h.d = Math.min(h.home, h.d + CS * 2 * dt);
-  }
-  const p = posAt(h.d); h.x = p.x; h.y = p.y;
-  if (h.hp <= 0 || h.t <= 0) {
-    addText(h.x, h.y - 30, h.hp <= 0 ? 'Герой пал!' : 'Герой ушёл', '#ffd54a', 15);
-    burst(h.x, h.y, 24, '#ffd54a');
-    S.hero = null;
+// ---------- бойцы и герой ----------
+const heroMax = (H, lv) => H.hp * (1 + .2 * (lv - 1));
+const heroDmg = (H, lv) => H.dmg * (1 + .22 * (lv - 1));
+const xpNeed = lv => Math.round(30 * Math.pow(lv, 1.6));
+
+function createHero(lv) {
+  const home = path.posAt(path.dRed - 1.2), H = heroById(Meta.hero);
+  const h = { isHero: true, H, level: Math.min(lv, HERO_MAXLVL), x: home.x, y: home.y, hx: home.x, hy: home.y, atkCd: H.atkCd, atkT: 0, hitT: 0, respawnT: 0, xp: 0, target: null, dead: false, moving: false, slot: 0, regen: 0 };
+  h.max = heroMax(H, h.level); h.hp = h.max; h.dmg = heroDmg(H, h.level);
+  S.hero = h;
+  ABIL[1].name = H.abil; ABIL[1].desc = H.abilDesc; ABIL[1].ic = H.abilIc;
+}
+function heroXp(xp) {
+  const h = S.hero; if (!h || h.level >= HERO_MAXLVL) return;
+  h.xp += xp;
+  while (h.level < HERO_MAXLVL && h.xp >= xpNeed(h.level)) {
+    h.xp -= xpNeed(h.level); h.level++;
+    h.max = heroMax(h.H, h.level); h.hp = Math.min(h.max, h.hp + h.max * .4); h.dmg = heroDmg(h.H, h.level);
+    addText(h.x, h.y - .8, h.H.name + ': уровень ' + h.level + '!', GOLD, 16); ring(h.x, h.y, 1.2, GOLD, .6);
+    Sfx.play('levelup');
   }
 }
+function moveTo(u, tx, ty, step, stop) {
+  const dx = tx - u.x, dy = ty - u.y, d = Math.hypot(dx, dy);
+  if (d <= stop + step) { if (d > stop) { const k = (d - stop) / d; u.x += dx * k; u.y += dy * k; } return true; }
+  u.x += dx / d * step; u.y += dy / d * step; return false;
+}
+function release(u) {
+  for (const e of S.enemies) if (e.blocker === u) e.blocker = null;
+  for (const e of S.pending) if (e.blocker === u) e.blocker = null;
+  u.target = null;
+}
+function damageUnit(u, dmg) { if (u.dead) return; u.hp -= dmg; u.hitT = .12; if (u.hp <= 0) killUnit(u); }
+function killUnit(u) {
+  u.dead = true; u.hp = 0; release(u);
+  u.respawnT = u.isHero ? u.H.respawn : 10;
+  burst(u.x, u.y, u.isHero ? 30 : 10, u.isHero ? GOLD : '#90caf9');
+  if (u.isHero) {
+    S.tomb = { x: u.x, y: u.y }; S.dragging = false; S.selHero = false;
+    banner(u.H.name + ' пал(а)! Вернётся через ' + Math.round(u.H.respawn) + ' сек', BAD);
+    Sfx.play('defeat', .5);
+  }
+}
+function revive(u) {
+  u.dead = false; u.hp = u.max; u.target = null;
+  if (u.isHero) { const g = path.posAt(path.dRed - .3); u.x = g.x; u.y = g.y; addText(u.x, u.y - .8, u.H.name + ' вернулся!', GOLD, 16); S.tomb = null; }
+  else { u.x = u.owner.x; u.y = u.owner.y; }
+  u.moving = true;
+}
+function updateUnits(dt) {
+  for (const t of S.towers) if (t.T.barracks) { const engage = tstat(t).range; for (const u of t.units) updateUnit(u, dt, engage); }
+  if (S.hero) updateHero(S.hero, dt);
+}
+function updateHero(u, dt) {
+  const H = u.H;
+  if (u.dead) { u.respawnT -= dt; if (u.respawnT <= 0) revive(u); return; }
+  u.hitT -= dt; u.atkT -= dt;
+  if (!u.target) u.hp = Math.min(u.max, u.hp + u.max * .02 * dt);
+  const spd = H.speed;
+  if (u.target && (u.target.dead || (u.target.T.fly && !H.hitsAir))) release(u);
+  if (u.moving) { if (u.target) release(u); if (moveTo(u, u.hx, u.hy, spd * dt, .02)) u.moving = false; return; }
+  if (H.range > 0) {
+    moveTo(u, u.hx, u.hy, spd * dt, .02);
+    if (u.atkT > 0) return;
+    let tg = null;
+    for (const e of S.enemies) {
+      if (e.dead || e.d <= 0 || (e.T.fly && !H.hitsAir) || dist(e.x, e.y, u.x, u.y) > H.range) continue;
+      if (!tg || e.d > tg.d) tg = e;
+    }
+    if (!tg) return;
+    u.atkT = H.atkCd;
+    S.proj.push({ x: u.x, y: u.y - .3, tgt: tg, tx: tg.x, ty: tg.y, dmg: u.dmg, type: 'true', splash: H.splash, slow: 0, slowT: 0, curse: 0, freeze: 0, spd: H.shot === 'arrow' ? 15 : 9, kind: H.shot, ang: 0 });
+    Sfx.play(H.shot === 'arrow' ? 'arrow' : 'magic', .45, .1);
+    return;
+  }
+  const engage = 1.9;
+  if (u.target && dist(u.target.x, u.target.y, u.hx, u.hy) > engage + .8) release(u);
+  if (!u.target) {
+    let best = null, bd = engage;
+    for (const e of S.enemies) {
+      if (e.dead || e.d <= 0 || (e.T.fly && !H.hitsAir)) continue;
+      if (e.blocker && e.blocker !== u) continue;
+      const d = dist(e.x, e.y, u.hx, u.hy);
+      if (d < bd) { bd = d; best = e; }
+    }
+    if (best) { u.target = best; if (H.blocks > 0 && !best.T.fly) best.blocker = u; }
+  }
+  if (u.target) {
+    const e = u.target;
+    if (dist(u.x, u.y, e.x, e.y) > .45) moveTo(u, e.x, e.y, spd * dt, .4);
+    else if (u.atkT <= 0) {
+      u.atkT = H.atkCd;
+      let blocked = 0; for (const o of S.enemies) if (o.blocker === u) blocked++;
+      const reach = H.splash > 0 ? H.splash : .85, maxHits = H.splash > 0 ? 99 : 3; let hits = 0;
+      for (const o of S.enemies) {
+        if (o.dead || (o.T.fly && !H.hitsAir) || dist(o.x, o.y, e.x, e.y) > reach) continue;
+        if (!o.T.fly && !o.blocker && blocked < H.blocks) { o.blocker = u; blocked++; }
+        hurt(o, u.dmg, 'true');
+        if (++hits >= maxHits) break;
+      }
+      if (H.splash > 0) ring(e.x, e.y, H.splash, H.col, .25);
+      swing(u.x, u.y, Math.atan2(e.y - u.y, e.x - u.x), .8, .15, H.col);
+      Sfx.play('sword', .45, .08);
+    }
+  } else moveTo(u, u.hx, u.hy, spd * dt, .02);
+}
+function updateUnit(u, dt, engage) {
+  if (u.dead) { u.respawnT -= dt; if (u.respawnT <= 0) revive(u); return; }
+  u.hitT -= dt; u.atkT -= dt;
+  if (u.regen > 0) u.hp = Math.min(u.max, u.hp + u.max * u.regen * dt);
+  const spd = 2.2;
+  if (u.target && (u.target.dead || u.target.T.fly)) release(u);
+  if (u.moving) { if (u.target) release(u); if (moveTo(u, u.hx, u.hy, spd * dt, .02)) u.moving = false; return; }
+  if (u.target && dist(u.target.x, u.target.y, u.hx, u.hy) > engage + .8) release(u);
+  if (!u.target) {
+    let best = null, bd = engage;
+    for (const e of S.enemies) {
+      if (e.dead || e.T.fly || e.d <= 0) continue;
+      if (e.blocker && e.blocker !== u) continue;
+      const d = dist(e.x, e.y, u.hx, u.hy);
+      if (d < bd) { bd = d; best = e; }
+    }
+    if (best) { u.target = best; best.blocker = u; }
+  }
+  if (u.target) {
+    const e = u.target;
+    if (dist(u.x, u.y, e.x, e.y) > .45) moveTo(u, e.x, e.y, spd * dt, .4);
+    else if (u.atkT <= 0) {
+      u.atkT = u.atkCd; hurt(e, u.dmg, 'phys');
+      swing(u.x, u.y, Math.atan2(e.y - u.y, e.x - u.x), .5, .15, '#ffffff');
+      Sfx.play('sword', .45, .08);
+    }
+  } else moveTo(u, u.hx, u.hy, spd * dt, .02);
+}
 
-// ================== СПЕЦСРЕДСТВА ==================
-function useAbility(id, x, y) {
-  const a = ABI[id];
-  if (S.abCd[id] > 0 || S.over) return false;
+// ---------- перетаскивание героя ----------
+const heroLift = h => h && h.H.fly ? .28 : 0;
+function tryGrabHero(x, y) {
+  const h = S.hero;
+  if (!h || h.dead) return false;
+  if (dist(x, y, h.x, h.y) > .65 && dist(x, y, h.x, h.y - heroLift(h)) > .65) return false;
+  S.dragging = true; S.dragMoved = false; S.dragStart = { x, y };
+  return true;
+}
+function dragHero(x, y) { if (S.dragging && dist(x, y, S.dragStart.x, S.dragStart.y) > .25) S.dragMoved = true; }
+function releaseHero(x, y) {
+  if (!S.dragging) return;
+  S.dragging = false;
+  const h = S.hero; if (!h || h.dead) return;
+  if (!S.dragMoved) { S.selHero = true; S.sel = null; S.place = null; S.ability = null; Sfx.play('click'); return; }
+  sendHero(x, y);
+}
+function sendHero(x, y) {
+  const h = S.hero;
+  x = Math.max(.3, Math.min(COLS - .3, x)); y = Math.max(.3, Math.min(RED_Y - .25, y));
+  h.hx = x; h.hy = y; release(h); h.moving = true;
+  ring(x, y, .5, GOLD, .5); Sfx.play('click');
+}
+
+// ---------- спецсредства ----------
+function useAbility(a, x, y) {
+  if (S.abCd[a.id] > 0 || S.over) return false;
   const sc = abilScale();
-  switch (id) {
+  switch (a.id) {
     case 'tesla': {
-      let first = null, bd = CS * 2.5;
-      for (const e of S.enemies) { const d = Math.hypot(e.x - x, e.y - y); if (!e.dead && d < bd) { bd = d; first = e; } }
-      if (!first) { addText(x, y, 'Нет цели', '#ff6b6b'); return false; }
-      const pts = chain(first, 10, CS * 2.6, 160 * sc, 'true', 1.5);
-      S.bolts.push({ pts: [{ x: pts[0].x + 30, y: -20 }, ...pts], life: .45, max: .45, col: '#80d8ff', w: 5 });
-      pts.forEach(p => burst(p.x, p.y, 8, '#80d8ff', 140));
-      S.shake = .25;
+      let first = null, bd = 2.5;
+      for (const e of S.enemies) { const d = dist(e.x, e.y, x, y); if (!e.dead && d < bd) { bd = d; first = e; } }
+      if (!first) { addText(x, y, 'Нет цели', BAD); return false; }
+      const pts = chain(first, 10, 2.6, 160 * sc, 'true', 1.5);
+      pts.unshift({ x: pts[0].x + .65, y: -.5 });
+      bolt(pts, .45, '#80d8ff', 5);
+      for (let i = 1; i < pts.length; i++) burst(pts[i].x, pts[i].y, 8, '#80d8ff', 140);
+      S.shake = .25; Sfx.play('thunder');
       break;
     }
-    case 'hero': {
-      if (S.hero) return false;
-      const d = D_RED - CS * .8;
-      S.hero = { d, home: d, hp: 1000 + 160 * S.wave, max: 1000 + 160 * S.wave, t: 20, T: 20, dmg: 60 + 14 * S.wave, atkT: 0, hitT: 0, ...posAt(d) };
-      ring(S.hero.x, S.hero.y, CS * 1.5, '#ffd54a', .6); burst(S.hero.x, S.hero.y, 30, '#ffd54a', 160);
-      banner('🦸 Супергерой на страже!', '#ffd54a');
+    case 'slam': {
+      const h = S.hero;
+      if (!h || h.dead) { addText(COLS / 2, ROWS / 2, 'Герой ещё не вернулся', BAD, 18); return false; }
+      const HD = h.H, pw = (120 + 20 * h.level) * sc * HD.abilMul;
+      for (const e of S.enemies) {
+        if (e.dead) continue;
+        const inR = dist(e.x, e.y, h.x, h.y) <= HD.abilR && (!e.T.fly || HD.hitsAir);
+        const air = HD.abilAirOnly && e.T.fly;
+        if (!inR && !air) continue;
+        e.stun = Math.max(e.stun, HD.abilStun);
+        hurt(e, pw, 'true');
+        if (air) { bolt([{ x: e.x + .3, y: -.5 }, { x: e.x, y: e.y }], .35, HD.col, 3.5); burst(e.x, e.y, 8, HD.col, 120); }
+      }
+      ring(h.x, h.y, HD.abilR, HD.col, .5); ring(h.x, h.y, HD.abilR * .6, GOLD, .35);
+      burst(h.x, h.y, 40, HD.col, 220); burst(h.x, h.y, 15, HD.fly ? '#ffffff' : '#6d4c41', 120);
+      S.shake = .4; Sfx.play('slam');
       break;
     }
     case 'freeze':
       S.freezeT = 6;
-      S.enemies.forEach(e => burst(e.x, e.y, 4, '#e1f5fe', 60));
-      banner('🧊 Заморозка!', '#b3e5fc');
+      for (const e of S.enemies) burst(e.x, e.y, 4, '#e1f5fe', 60);
+      banner('Заморозка!', '#b3e5fc'); Sfx.play('freeze');
       break;
     case 'air': {
-      const drops = [];
-      for (let dx = -4 * CS; dx <= 4 * CS; dx += CS * .8) drops.push(x + dx);
-      S.planes.push({ x: -120, y, drops, i: 0, dmg: 120 * sc });
-      banner('✈️ Авиаудар!', '#ffcc80');
+      const drops = []; for (let dx = -4; dx <= 4.001; dx += .8) drops.push(x + dx);
+      S.planes.push({ x: -2.6, y, drops, i: 0, dmg: 120 * sc });
+      banner('Авиаудар!', '#ffcc80'); Sfx.play('plane');
       break;
     }
     case 'meteor':
-      S.meteors.push({ x, y, t: 1.4, T: 1.4, dmg: 700 * sc, r: CS * 1.9 });
+      S.meteors.push({ x, y, t: 1.4, T: 1.4, dmg: 700 * sc, r: 1.9 });
       break;
-    case 'repair':
-      if (S.lives >= START_LIVES) { addText(W / 2, RED_Y - 30, 'Стена и так целая', '#aaa'); return false; }
-      S.lives = Math.min(START_LIVES, S.lives + 5);
-      addText(W / 2, RED_Y - 30, '+5 ❤', '#69f0ae', 22);
-      burst(W / 2, RED_Y, 40, '#69f0ae', 200);
+    case 'repair': {
+      const any = S.lives < S.maxLives || S.towers.some(t => t.hpK < 1);
+      if (!any) { addText(COLS / 2, RED_Y - .65, 'Всё и так целое', '#aaa'); return false; }
+      S.lives = Math.min(S.maxLives, S.lives + 5);
+      for (const t of S.towers) { if (t.hpK < 1) ring(t.x, t.y, .7, GOOD, .5); t.hpK = 1; }
+      addText(COLS / 2, RED_Y - .65, '+5 жизней, башни починены', GOOD, 20);
+      burst(COLS / 2, RED_Y, 40, GOOD, 200); Sfx.play('levelup');
       break;
+    }
   }
-  S.abCd[id] = a.cd;
+  S.abCd[a.id] = a.cd * S.cdMult;
   return true;
 }
+
+function useItem(it) {
+  if (!S || !S.started || S.over || overlay || Meta.items(it.id) <= 0) return;
+  switch (it.id) {
+    case 'nuke':
+      for (const e of S.enemies) { if (e.dead) continue; if (e.T.boss) { e.hp = Math.max(1, e.hp - e.max * .4); e.flash = .3; } else kill(e); }
+      S.nukeFlash = 1; S.shake = 1; banner('ЯДЕРНЫЙ УДАР!', ORANGE); Sfx.play('nuke');
+      break;
+    case 'goldrain': {
+      const g = 300 + 30 * S.wave; S.gold += g;
+      for (let i = 0; i < 60; i++) burst(Math.random() * COLS, Math.random() * ROWS * .7, 1, GOLD, 30, 4);
+      banner('Золотой дождь! +' + g, GOLD); Sfx.play('coin'); Sfx.play('victory', .5);
+      break;
+    }
+    case 'shield': S.shieldT = 25; banner('Божественный щит на 25 сек!', '#90caf9'); Sfx.play('levelup'); break;
+    case 'timestop':
+      for (const e of S.enemies) e.stun = Math.max(e.stun, e.T.boss ? 4 : 8);
+      S.timeStopFx = 1; banner('Время остановлено!', '#b388ff'); Sfx.play('freeze');
+      break;
+  }
+  Meta.addItem(it.id, -1);
+}
+
 function explode(x, y, r, dmg, stun) {
-  for (const e of S.enemies) if (!e.dead && Math.hypot(e.x - x, e.y - y) <= r) { if (stun) e.stun = Math.max(e.stun, stun); hurt(e, dmg, 'true'); }
+  for (const e of S.enemies) if (!e.dead && dist(e.x, e.y, x, y) <= r) { if (stun > 0) e.stun = Math.max(e.stun, stun); hurt(e, dmg, 'true'); }
   ring(x, y, r, '#ff9100', .45); ring(x, y, r * .6, '#ffee58', .3);
-  burst(x, y, Math.round(r / 3), '#ff6d00', 200); burst(x, y, 8, '#424242', 80);
+  burst(x, y, Math.round(r * 46 / 3), '#ff6d00', 200); burst(x, y, 8, '#424242', 80);
+  Sfx.play('explode', .6, .1);
 }
 function updateSpecials(dt) {
   for (const p of S.planes) {
-    p.x += 760 * dt;
-    while (p.i < p.drops.length && p.x >= p.drops[p.i]) { S.bombs.push({ x: p.drops[p.i], y: p.y, t: .35, T: .35, dmg: p.dmg, r: CS * 1.1 }); p.i++; }
+    p.x += 16.5 * dt;
+    while (p.i < p.drops.length && p.x >= p.drops[p.i]) { S.bombs.push({ x: p.drops[p.i], y: p.y, t: .35, T: .35, dmg: p.dmg, r: 1.1 }); p.i++; }
   }
-  S.planes = S.planes.filter(p => p.x < W + 150);
-  for (const b of S.bombs) {
-    b.t -= dt;
-    if (b.t <= 0) { explode(b.x, b.y, b.r, b.dmg, 0); S.shake = Math.max(S.shake, .15); }
-  }
+  S.planes = S.planes.filter(p => p.x <= COLS + 3);
+  for (const b of S.bombs) { b.t -= dt; if (b.t <= 0) { explode(b.x, b.y, b.r, b.dmg, 0); S.shake = Math.max(S.shake, .15); } }
   S.bombs = S.bombs.filter(b => b.t > 0);
-  for (const m of S.meteors) {
-    m.t -= dt;
-    if (m.t <= 0) { explode(m.x, m.y, m.r, m.dmg, 1.2); burst(m.x, m.y, 50, '#ff3d00', 300); S.shake = .7; }
-  }
+  for (const m of S.meteors) { m.t -= dt; if (m.t <= 0) { explode(m.x, m.y, m.r, m.dmg, 1.2); burst(m.x, m.y, 50, '#ff3d00', 300); S.shake = .7; Sfx.play('explode'); } }
   S.meteors = S.meteors.filter(m => m.t > 0);
   if (S.freezeT > 0) S.freezeT -= dt;
   for (const k in S.abCd) if (S.abCd[k] > 0) S.abCd[k] = Math.max(0, S.abCd[k] - dt);
 }
-
-// ================== FX ==================
 function updateFx(dt) {
-  for (const p of S.parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .92; p.vy *= .92; p.life -= dt; }
+  const damp = Math.pow(.92, dt * 60);
+  for (const p of S.parts) { p.vy += p.grav * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= damp; if (!p.grav) p.vy *= damp; p.life -= dt; }
   S.parts = S.parts.filter(p => p.life > 0);
-  for (const t of S.texts) { t.y -= 30 * dt; t.life -= dt; }
+  for (const t of S.texts) { t.y -= 30 / 46 * dt; t.life -= dt; }
   S.texts = S.texts.filter(t => t.life > 0);
-  for (const arr of [S.bolts, S.rings, S.swings]) for (const o of arr) o.life -= dt;
-  S.bolts = S.bolts.filter(o => o.life > 0); S.rings = S.rings.filter(o => o.life > 0); S.swings = S.swings.filter(o => o.life > 0);
+  for (const arr of [S.bolts, S.rings, S.swings, S.rubble]) for (const o of arr) o.life -= dt;
+  S.bolts = S.bolts.filter(o => o.life > 0); S.rings = S.rings.filter(o => o.life > 0);
+  S.swings = S.swings.filter(o => o.life > 0); S.rubble = S.rubble.filter(o => o.life > 0);
   if (S.shake > 0) S.shake -= dt;
   if (S.banner) { S.banner.life -= dt; if (S.banner.life <= 0) S.banner = null; }
+  if (S.nukeFlash > 0) S.nukeFlash -= dt * .8;
+  if (S.timeStopFx > 0) S.timeStopFx -= dt * .15;
 }
 
-// ================== ВОЛНЫ / ИГРА ==================
-function startWave() {
-  if (S.inWave || S.over || !S.started) return;
-  S.wave++;
-  S.queue = S.nextWave;
-  S.nextWave = makeWave(S.wave + 1);
-  S.inWave = true; S.spawnT = 0; S.autoT = 0;
-  S.spawnGap = Math.max(.35, .95 - S.wave * .022);
-  banner('Волна ' + S.wave + (S.queue.includes('boss') ? ' — БОСС! 🐉' : ''), S.queue.includes('boss') ? '#ff7043' : '#fff');
-}
-function waveDone() {
-  S.inWave = false;
-  const bonus = 25 + S.wave * 5;
-  S.gold += bonus;
-  if (S.wave >= MAXW && !S.endless) { victory(); return; }
-  banner('Волна отбита! +' + bonus + ' 💰', '#ffd54a');
-  if (document.getElementById('auto').checked) S.autoT = 3;
-}
-function update(dt) {
+function step(dt) {
   S.time += dt;
+  flushSpawns();
   if (S.inWave) {
     S.spawnT -= dt;
-    if (S.spawnT <= 0 && S.queue.length) { spawn(S.queue.shift()); S.spawnT = S.spawnGap; }
-    if (!S.queue.length && !S.enemies.length) waveDone();
+    if (S.spawnT <= 0 && S.queue.length) { spawn(S.queue.shift(), -Math.random() * .17); S.spawnT = S.spawnGap; }
+    if (!S.queue.length && !S.enemies.length && !S.pending.length) waveDone();
   } else if (S.autoT > 0) { S.autoT -= dt; if (S.autoT <= 0) startWave(); }
+  if (S.shieldT > 0) S.shieldT -= dt;
   updateSpecials(dt);
-  updateHero(dt);
+  updateUnits(dt);
   updateEnemies(dt);
   updateTowers(dt);
   updateProj(dt);
   updateFx(dt);
+  flushSpawns();
 }
 
-// ================== ОТРИСОВКА ==================
+// =====================================================================
+//  ОТРИСОВКА (логика в клетках, тут переводим в пиксели)
+// =====================================================================
 function rrect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
 function bar(x, y, w, h, k, col) {
   ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(x - 1, y - 1, w + 2, h + 2);
   ctx.fillStyle = col; ctx.fillRect(x, y, w * Math.max(0, Math.min(1, k)), h);
 }
-function drawTower(t, alpha = 1, typeOverride) {
-  const T = TTYPES[typeOverride || t.type];
-  const x = t.x, y = t.y, s = CS * .84;
+const hpCol = k => k > .5 ? '#66bb6a' : k > .25 ? '#ffca28' : '#ef5350';
+function rangeCircle(x, y, r, ok = true) {
+  ctx.fillStyle = ok ? 'rgba(255,255,255,.1)' : 'rgba(255,0,0,.12)'; ctx.strokeStyle = ok ? 'rgba(255,255,255,.5)' : 'rgba(255,80,80,.7)'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(x * CS, y * CS, r * CS, 0, 7); ctx.fill(); ctx.stroke();
+}
+function drawTower(t, alpha = 1) {
+  const T = t.T, x = t.x * CS, y = t.y * CS, s = CS * .84;
   ctx.globalAlpha = alpha;
-  ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(x + 3, y + s / 2 - 2, s / 2, 6, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(x + 3, y + s / 2 - 2, s / 2, 5, 0, 0, 7); ctx.fill();
   const g = ctx.createLinearGradient(x, y - s / 2, x, y + s / 2);
   g.addColorStop(0, '#8a909c'); g.addColorStop(1, '#4c515c');
-  rrect(x - s / 2, y - s / 2, s, s, 8); ctx.fillStyle = g; ctx.fill();
-  ctx.lineWidth = 3; ctx.strokeStyle = T.col; ctx.stroke();
+  rrect(x - s / 2, y - s / 2, s, s, 7); ctx.fillStyle = g; ctx.fill();
+  ctx.lineWidth = t.spec ? 3.5 : 2.5; ctx.strokeStyle = t.spec ? GOLD : T.col; ctx.stroke();
   ctx.fillStyle = T.col + '55'; ctx.beginPath(); ctx.arc(x, y - 2, s * .34, 0, 7); ctx.fill();
-  drawEmo(T.ic, x, y - 3, 24);
+  drawEmo(T.ic, x, y - 3, 21);
   const lvl = t.lvl || 1;
   for (let i = 0; i < lvl; i++) {
-    ctx.fillStyle = '#ffd54a'; ctx.beginPath(); ctx.arc(x - (lvl - 1) * 4.5 + i * 9, y + s / 2 - 5, 3, 0, 7); ctx.fill();
+    ctx.fillStyle = GOLD; ctx.beginPath(); ctx.arc(x - (lvl - 1) * 4 + i * 8, y + s / 2 - 4, 2.6, 0, 7); ctx.fill();
     ctx.strokeStyle = '#7a5c00'; ctx.lineWidth = 1; ctx.stroke();
   }
+  if (t.spec) { ctx.font = 'bold 12px Segoe UI'; ctx.textAlign = 'center'; ctx.fillStyle = GOLD; ctx.strokeStyle = '#000'; ctx.lineWidth = 3; ctx.strokeText('★', x + s / 2 - 4, y - s / 2 + 6); ctx.fillText('★', x + s / 2 - 4, y - s / 2 + 6); }
+  if (t.hitT > 0) { ctx.fillStyle = 'rgba(255,60,60,.35)'; rrect(x - s / 2, y - s / 2, s, s, 7); ctx.fill(); }
+  if (t.hpK !== undefined && t.hpK < 1) bar(x - s / 2, y - s / 2 - 6, s, 3, t.hpK, hpCol(t.hpK));
   ctx.globalAlpha = 1;
-}
-function rangeCircle(x, y, r, col = 'rgba(255,255,255,.12)', stroke = 'rgba(255,255,255,.5)') {
-  ctx.fillStyle = col; ctx.strokeStyle = stroke; ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.stroke();
 }
 function drawBolt(b) {
   const a = b.life / b.max;
   ctx.save(); ctx.globalAlpha = Math.min(1, a * 1.5);
   ctx.shadowColor = b.col; ctx.shadowBlur = 14;
-  for (const pass of [[b.w * 2.2, b.col], [b.w * .7, '#fff']]) {
-    ctx.strokeStyle = pass[1]; ctx.lineWidth = pass[0]; ctx.beginPath();
+  for (const [w, col] of [[b.w * 2.2, b.col], [b.w * .7, '#fff']]) {
+    ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath();
     for (let i = 0; i < b.pts.length - 1; i++) {
       const p = b.pts[i], q = b.pts[i + 1], n = 6;
-      const nx = -(q.y - p.y), ny = q.x - p.x, nl = Math.hypot(nx, ny) || 1;
-      if (i === 0) ctx.moveTo(p.x, p.y);
-      for (let k = 1; k <= n; k++) {
-        const t = k / n, j = k === n ? 0 : (Math.random() - .5) * 16;
-        ctx.lineTo(p.x + (q.x - p.x) * t + nx / nl * j, p.y + (q.y - p.y) * t + ny / nl * j);
-      }
+      const px = p.x * CS, py = p.y * CS, qx = q.x * CS, qy = q.y * CS;
+      const nx = -(qy - py), ny = qx - px, nl = Math.hypot(nx, ny) || 1;
+      if (i === 0) ctx.moveTo(px, py);
+      for (let k = 1; k <= n; k++) { const t = k / n, j = k === n ? 0 : (Math.random() - .5) * 14; ctx.lineTo(px + (qx - px) * t + nx / nl * j, py + (qy - py) * t + ny / nl * j); }
     }
     ctx.stroke();
   }
   ctx.restore();
 }
 function drawEnemy(e) {
-  const sz = CS * .62 * e.T.size, bob = Math.sin(S.time * 10 + e.id) * 2;
-  const y = e.y + bob;
-  ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(e.x, e.y + sz * .45, sz * .45, sz * .16, 0, 0, 7); ctx.fill();
-  if (e.T.boss) { ctx.fillStyle = 'rgba(255,80,30,.22)'; ctx.beginPath(); ctx.arc(e.x, y, sz * .75, 0, 7); ctx.fill(); }
-  if (e.T.ghost) ctx.globalAlpha = .65 + Math.sin(S.time * 4 + e.id) * .15;
-  drawEmo(e.T.ic, e.x, y, sz);
+  const T = e.T, fly = !!T.fly, sz = CS * .78 * T.size;
+  const lift = (Math.sin(S.time * (fly ? 14 : 10) + e.id) * (fly ? .08 : .043) + (fly ? .2 : 0)) * CS;
+  const x = e.x * CS, gy = e.y * CS, y = gy - lift;
+  ctx.fillStyle = `rgba(0,0,0,${fly ? .15 : .28})`; ctx.beginPath(); ctx.ellipse(x, gy + sz * .42, sz * .42, sz * .15, 0, 0, 7); ctx.fill();
+  if (T.boss) {
+    const gr = ctx.createRadialGradient(x, y, 2, x, y, sz * .9);
+    gr.addColorStop(0, `rgba(${T.glow},.5)`); gr.addColorStop(1, `rgba(${T.glow},0)`);
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, sz * .9, 0, 7); ctx.fill();
+  }
+  if (T.ghost) ctx.globalAlpha = .65 + Math.sin(S.time * 4 + e.id) * .15;
+  drawEmo(T.ic, x, y, sz, T.filt);
   ctx.globalAlpha = 1;
-  if (e.flash > 0) { ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.beginPath(); ctx.arc(e.x, y, sz * .45, 0, 7); ctx.fill(); }
-  if (e.slowT > 0 || S.freezeT > 0) { ctx.strokeStyle = 'rgba(129,212,250,.9)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(e.x, y, sz * .55, 0, 7); ctx.stroke(); }
-  if (e.stun > 0) drawEmo('💫', e.x + Math.cos(S.time * 8) * 8, y - sz * .55, 12);
-  if (e.hp < e.max || e.T.boss) {
-    const bw = Math.max(26, sz * 1.1);
-    bar(e.x - bw / 2, y - sz * .72, bw, 4, e.hp / e.max, e.hp / e.max > .5 ? '#66bb6a' : e.hp / e.max > .25 ? '#ffca28' : '#ef5350');
+  if (e.curseT > 0) { ctx.fillStyle = 'rgba(118,255,3,.25)'; ctx.beginPath(); ctx.arc(x, y, sz * .45, 0, 7); ctx.fill(); }
+  if (e.flash > 0) { ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.beginPath(); ctx.arc(x, y, sz * .42, 0, 7); ctx.fill(); }
+  if (e.slowT > 0 || S.freezeT > 0) { ctx.strokeStyle = 'rgba(129,212,250,.9)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, sz * .52, 0, 7); ctx.stroke(); }
+  if (e.stun > 0) drawEmo('💫', x + Math.cos(S.time * 8) * 7, y - sz * .55, 11);
+  if (e.rageTower) drawEmo('💢', x + sz * .35, y - sz * .4, 11);
+  if (e.hp < e.max || T.boss) {
+    const bw = Math.max(24, sz * 1.1), k = e.hp / e.max;
+    bar(x - bw / 2, y - sz * .7, bw, 3.5, k, hpCol(k));
   }
 }
+function drawUnit(u) {
+  if (u.dead) return;
+  const isH = u.isHero, fly = isH && u.H.fly;
+  const lift = isH ? (fly ? (.28 + Math.sin(S.time * 7) * .07) * CS : 0) : 0;
+  const x = u.x * CS, gy = u.y * CS, y = gy - lift;
+  if (isH) {
+    ctx.fillStyle = `rgba(0,0,0,${fly ? .18 : .3})`; ctx.beginPath(); ctx.ellipse(x, gy + 11, 12, 4, 0, 0, 7); ctx.fill();
+    const hg = ctx.createRadialGradient(x, y, 2, x, y, CS * .75);
+    hg.addColorStop(0, rgba(u.H.col, .55)); hg.addColorStop(1, rgba(u.H.col, 0));
+    ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(x, y, CS * .75, 0, 7); ctx.fill();
+    if (S.selHero) { ctx.strokeStyle = GOLD; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.ellipse(x, gy + 8, 17, 7, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
+    drawEmo(u.H.ic, x, y - 2 + (fly ? 0 : Math.sin(S.time * 6) * 1.2), fly ? 34 : 30, u.H.filt);
+    if (u.hitT > 0) { ctx.fillStyle = 'rgba(255,0,0,.3)'; ctx.beginPath(); ctx.arc(x, y, 14, 0, 7); ctx.fill(); }
+    bar(x - 16, y - 25, 32, 4, u.hp / u.max, GOLD);
+    ctx.font = 'bold 11px Segoe UI'; ctx.textAlign = 'center'; ctx.strokeStyle = 'rgba(0,0,0,.8)'; ctx.lineWidth = 3;
+    ctx.strokeText('Ур.' + u.level, x, y - 29); ctx.fillStyle = GOLD; ctx.fillText('Ур.' + u.level, x, y - 29);
+  } else {
+    ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(x, gy + 8, 7, 3, 0, 0, 7); ctx.fill();
+    drawEmo('💂', x, gy - 1, 19, u.owner.spec === 2 ? 'hue-rotate(160deg) saturate(1.5)' : u.owner.spec === 1 ? 'hue-rotate(200deg)' : null);
+    if (u.hitT > 0) { ctx.fillStyle = 'rgba(255,0,0,.3)'; ctx.beginPath(); ctx.arc(x, gy, 9, 0, 7); ctx.fill(); }
+    if (u.hp < u.max) bar(x - 9, gy - 15, 18, 2.5, u.hp / u.max, '#42a5f5');
+  }
+}
+
 function draw() {
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  if (!S || !bg) return;
   ctx.save();
-  if (S.shake > 0) ctx.translate((Math.random() - .5) * 10 * S.shake * 2, (Math.random() - .5) * 10 * S.shake * 2);
-  ctx.drawImage(bg, 0, 0);
+  if (S.shake > 0) ctx.translate((Math.random() - .5) * 20 * S.shake, (Math.random() - .5) * 20 * S.shake);
+  ctx.drawImage(bg, 0, 0, W, H);
 
   // портал
-  const pp = PTS[1];
-  const pr = CS * .55 + Math.sin(S.time * 3) * 3;
-  const pg = ctx.createRadialGradient(pp.x, 4, 2, pp.x, 4, pr * 1.4);
+  const pp = path.pts[1], px = pp.x * CS, pr = CS * .55 + Math.sin(S.time * 3) * 3;
+  const pg = ctx.createRadialGradient(px, 4, 2, px, 4, pr * 1.4);
   pg.addColorStop(0, '#000'); pg.addColorStop(.6, '#4a148c'); pg.addColorStop(1, 'rgba(124,77,255,0)');
-  ctx.fillStyle = pg; ctx.beginPath(); ctx.ellipse(pp.x, 4, pr * 1.3, pr * .9, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = pg; ctx.beginPath(); ctx.ellipse(px, 4, pr * 1.3, pr * .9, 0, 0, 7); ctx.fill();
 
   // красная линия
+  const ry = RED_Y * CS;
   ctx.save();
+  if (S.shieldT > 0) { ctx.fillStyle = `rgba(100,190,255,${.25 + .12 * Math.sin(S.time * 8)})`; ctx.fillRect(0, ry - 14, W, 18); }
   ctx.shadowColor = '#ff1744'; ctx.shadowBlur = 12 + Math.sin(S.time * 5) * 6;
   ctx.strokeStyle = '#ff1744'; ctx.lineWidth = 4; ctx.setLineDash([18, 10]); ctx.lineDashOffset = -S.time * 30;
-  ctx.beginPath(); ctx.moveTo(0, RED_Y); ctx.lineTo(W, RED_Y); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0, ry); ctx.lineTo(W, ry); ctx.stroke();
   ctx.restore();
   ctx.font = 'bold 13px Segoe UI'; ctx.textAlign = 'left'; ctx.fillStyle = '#fff';
-  ctx.fillText('❤ ' + S.lives + ' / ' + START_LIVES, 8, RED_Y - 8);
-  ctx.textAlign = 'right'; ctx.fillStyle = '#ff8a80'; ctx.fillText('КРАСНАЯ ЛИНИЯ — не пускать!', W - 8, RED_Y - 8);
+  ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.lineWidth = 3;
+  const wl = 'Стена: ' + S.lives + ' / ' + S.maxLives + (S.shieldT > 0 ? '   ЩИТ ' + Math.ceil(S.shieldT) + 'с' : '');
+  ctx.strokeText(wl, 8, ry - 8); ctx.fillText(wl, 8, ry - 8);
+  ctx.textAlign = 'right'; ctx.fillStyle = '#ff8a80';
+  ctx.strokeText('КРАСНАЯ ЛИНИЯ — не пускать!', W - 8, ry - 8); ctx.fillText('КРАСНАЯ ЛИНИЯ — не пускать!', W - 8, ry - 8);
 
-  // радиусы
-  if (S.sel) rangeCircle(S.sel.x, S.sel.y, tstat(S.sel).range);
+  // радиусы и призрак постройки
+  if (S.sel) {
+    const st = tstat(S.sel);
+    if (S.sel.T.barracks) rangeCircle(S.sel.rx, S.sel.ry, st.range);
+    else if (!S.sel.T.mine) rangeCircle(S.sel.x, S.sel.y, st.range);
+  }
+  if (S.selHero && S.hero && !S.hero.dead) rangeCircle(S.hero.hx, S.hero.hy, S.hero.H.range || 1.9);
   if (S.place && hover && !S.ability) {
-    const ok = canBuild(hover.c, hover.r) && S.gold >= TTYPES[S.place].cost;
-    const hx = hover.c * CS + CS / 2, hy = hover.r * CS + CS / 2;
-    rangeCircle(hx, hy, TTYPES[S.place].range * CS, ok ? 'rgba(255,255,255,.1)' : 'rgba(255,0,0,.12)', ok ? 'rgba(255,255,255,.5)' : 'rgba(255,80,80,.7)');
-    if (ok) drawTower({ x: hx, y: hy, lvl: 1 }, .55, S.place);
+    const ok = canBuild(hover.c, hover.r) && S.gold >= S.place.cost, hx = hover.c + .5, hy = hover.r + .5;
+    if (S.place.range) rangeCircle(hx, hy, S.place.range, ok);
+    if (ok) drawTower({ T: S.place, x: hx, y: hy, lvl: 1, spec: 0 }, .55);
     else { ctx.fillStyle = 'rgba(255,0,0,.35)'; ctx.fillRect(hover.c * CS, hover.r * CS, CS, CS); }
   }
 
+  for (const r of S.rubble) { ctx.globalAlpha = Math.min(1, r.life); drawEmo('🧱', r.x * CS, r.y * CS + 4, 20, 'grayscale(.6) brightness(.8)'); }
+  ctx.globalAlpha = 1;
   for (const t of S.towers) drawTower(t);
-  if (S.sel) { ctx.strokeStyle = '#ffd54a'; ctx.lineWidth = 2; rrect(S.sel.x - CS / 2 + 1, S.sel.y - CS / 2 + 1, CS - 2, CS - 2, 9); ctx.stroke(); }
+  if (S.sel) { ctx.strokeStyle = GOLD; ctx.lineWidth = 2; rrect(S.sel.x * CS - CS / 2 + 1, S.sel.y * CS - CS / 2 + 1, CS - 2, CS - 2, 8); ctx.stroke(); }
 
-  // взмахи мечей
+  // надгробие героя
+  if (S.hero && S.hero.dead && S.tomb) {
+    drawEmo('🪦', S.tomb.x * CS, S.tomb.y * CS, 24);
+    ctx.font = 'bold 12px Segoe UI'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.strokeStyle = '#000'; ctx.lineWidth = 3;
+    const tt = Math.ceil(S.hero.respawnT) + 'с'; ctx.strokeText(tt, S.tomb.x * CS, S.tomb.y * CS - 16); ctx.fillText(tt, S.tomb.x * CS, S.tomb.y * CS - 16);
+  }
+
+  // наземные: враги, бойцы, пеший герой
+  const ground = [], air = [];
+  for (const e of S.enemies) if (e.y > -1) (e.T.fly ? air : ground).push({ y: e.y, f: () => drawEnemy(e) });
+  for (const t of S.towers) for (const u of t.units) if (!u.dead) ground.push({ y: u.y, f: () => drawUnit(u) });
+  if (S.hero && !S.hero.dead) (S.hero.H.fly ? air : ground).push({ y: S.hero.y, f: () => drawUnit(S.hero) });
+  ground.sort((a, b) => a.y - b.y).forEach(o => o.f());
+
   for (const s of S.swings) {
     const k = 1 - s.life / s.max;
-    ctx.strokeStyle = (s.col || '#ffffff'); ctx.globalAlpha = s.life / s.max; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.arc(s.x, s.y, s.r * (.6 + .4 * k), s.ang - 1.1 + k * .6, s.ang + .6 + k * .6); ctx.stroke();
+    ctx.strokeStyle = s.col; ctx.globalAlpha = s.life / s.max; ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.arc(s.x * CS, s.y * CS, s.r * CS * (.6 + .4 * k), s.ang - 1.1 + k * .6, s.ang + .6 + k * .6); ctx.stroke();
     ctx.globalAlpha = 1;
   }
 
-  // герой
-  const h = S.hero;
-  if (h) {
-    const hg = ctx.createRadialGradient(h.x, h.y, 2, h.x, h.y, CS * .8);
-    hg.addColorStop(0, 'rgba(255,215,64,.55)'); hg.addColorStop(1, 'rgba(255,215,64,0)');
-    ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(h.x, h.y, CS * .8, 0, 7); ctx.fill();
-    drawEmo('🦸', h.x, h.y - 2 + Math.sin(S.time * 6) * 1.5, 30);
-    if (h.hitT > 0) { ctx.fillStyle = 'rgba(255,0,0,.3)'; ctx.beginPath(); ctx.arc(h.x, h.y, 15, 0, 7); ctx.fill(); }
-    bar(h.x - 18, h.y - 28, 36, 4, h.hp / h.max, '#ffd54a');
-    bar(h.x - 18, h.y - 22, 36, 2, h.t / h.T, '#90caf9');
-  }
-
-  // враги
-  const es = S.enemies.slice().sort((a, b) => a.y - b.y);
-  for (const e of es) if (e.y > -CS) drawEnemy(e);
-
   // снаряды
   for (const p of S.proj) {
+    const x = p.x * CS, y = p.y * CS;
     if (p.kind === 'arrow') {
       ctx.strokeStyle = '#5d4037'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - Math.cos(p.ang) * 12, p.y - Math.sin(p.ang) * 12); ctx.stroke();
-      ctx.fillStyle = '#eee'; ctx.beginPath(); ctx.arc(p.x, p.y, 2, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - Math.cos(p.ang) * 11, y - Math.sin(p.ang) * 11); ctx.stroke();
+      ctx.fillStyle = '#eee'; ctx.beginPath(); ctx.arc(x, y, 2, 0, 7); ctx.fill();
     } else {
-      const c = p.kind === 'orb' ? '#e040fb' : p.kind === 'ice' ? '#81d4fa' : '#212121';
-      const r = p.kind === 'ball' ? 6 : 5;
+      const c = p.kind === 'orb' ? (p.curse > 0 ? '#76ff03' : '#e040fb') : p.kind === 'ice' ? '#81d4fa' : p.kind === 'fire' ? '#ff7043' : '#212121';
+      const r = p.kind === 'ball' ? 5.5 : p.kind === 'fire' ? 6 : 4.5;
       if (p.kind !== 'ball') { ctx.shadowColor = c; ctx.shadowBlur = 10; }
-      ctx.fillStyle = c; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 7); ctx.fill();
+      ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+      if (p.kind === 'fire') { ctx.fillStyle = '#ffee58'; ctx.beginPath(); ctx.arc(x, y, r * .45, 0, 7); ctx.fill(); }
       ctx.shadowBlur = 0;
     }
   }
+
+  // летуны поверх всего
+  air.sort((a, b) => a.y - b.y).forEach(o => o.f());
 
   for (const b of S.bolts) drawBolt(b);
   for (const r of S.rings) {
     const k = 1 - r.life / r.max;
     ctx.strokeStyle = r.col; ctx.globalAlpha = r.life / r.max; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(r.x, r.y, r.r * (.4 + .6 * k), 0, 7); ctx.stroke();
+    ctx.beginPath(); ctx.arc(r.x * CS, r.y * CS, r.r * CS * (.4 + .6 * k), 0, 7); ctx.stroke();
   }
   ctx.globalAlpha = 1;
-  for (const p of S.parts) { ctx.globalAlpha = Math.max(0, p.life / p.max); ctx.fillStyle = p.col; ctx.fillRect(p.x - p.sz / 2, p.y - p.sz / 2, p.sz, p.sz); }
+  for (const p of S.parts) { const s = p.sz * CS; ctx.globalAlpha = Math.max(0, p.life / p.max); ctx.fillStyle = p.col; ctx.fillRect(p.x * CS - s / 2, p.y * CS - s / 2, s, s); }
   ctx.globalAlpha = 1;
 
-  // бомбы / самолёты / метеоры
   for (const b of S.bombs) {
-    const k = b.t / b.T;
-    ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.arc(b.x, b.y, 4 + (1 - k) * 6, 0, 7); ctx.fill();
-    ctx.fillStyle = '#263238'; ctx.beginPath(); ctx.arc(b.x, b.y - k * 30, 3 + k * 5, 0, 7); ctx.fill();
+    const k = b.t / b.T, x = b.x * CS, y = b.y * CS;
+    ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.arc(x, y, 4 + (1 - k) * 6, 0, 7); ctx.fill();
+    ctx.fillStyle = '#263238'; ctx.beginPath(); ctx.arc(x, y - k * 30, 3 + k * 5, 0, 7); ctx.fill();
   }
   for (const p of S.planes) {
-    ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(p.x - 10, p.y + 30, 30, 10, 0, 0, 7); ctx.fill();
-    ctx.save(); ctx.translate(p.x, p.y - 10); ctx.rotate(Math.PI / 4); drawEmo('✈️', 0, 0, 46); ctx.restore();
+    const x = p.x * CS, y = p.y * CS;
+    ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(x - 10, y + 28, 28, 9, 0, 0, 7); ctx.fill();
+    ctx.save(); ctx.translate(x, y - 10); ctx.rotate(Math.PI / 4); drawEmo('✈️', 0, 0, 44); ctx.restore();
   }
   for (const m of S.meteors) {
-    const k = 1 - m.t / m.T;
+    const k = 1 - m.t / m.T, x = m.x * CS, y = m.y * CS, r = m.r * CS;
     ctx.strokeStyle = 'rgba(255,60,0,' + (.4 + .4 * Math.sin(S.time * 20)) + ')'; ctx.lineWidth = 2; ctx.setLineDash([6, 6]);
-    ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, 7); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle = 'rgba(0,0,0,' + (.15 + .35 * k) + ')'; ctx.beginPath(); ctx.arc(m.x, m.y, m.r * .5 * k, 0, 7); ctx.fill();
-    const mx = m.x + 320 * (1 - k), my = m.y - 460 * (1 - k);
-    const mg = ctx.createRadialGradient(mx, my, 2, mx, my, 40);
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = 'rgba(0,0,0,' + (.15 + .35 * k) + ')'; ctx.beginPath(); ctx.arc(x, y, r * .5 * k, 0, 7); ctx.fill();
+    const mx = x + 300 * (1 - k), my = y - 430 * (1 - k);
+    const mg = ctx.createRadialGradient(mx, my, 2, mx, my, 38);
     mg.addColorStop(0, 'rgba(255,240,150,.95)'); mg.addColorStop(.4, 'rgba(255,110,0,.7)'); mg.addColorStop(1, 'rgba(255,50,0,0)');
-    ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(mx, my, 40, 0, 7); ctx.fill();
-    drawEmo('☄️', mx, my, 40 + k * 20);
+    ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(mx, my, 38, 0, 7); ctx.fill();
+    drawEmo('☄️', mx, my, 38 + k * 18);
   }
 
-  if (S.freezeT > 0) {
-    ctx.fillStyle = 'rgba(160,220,255,' + (.14 * Math.min(1, S.freezeT)) + ')'; ctx.fillRect(0, 0, W, H);
-  }
+  if (S.freezeT > 0) { ctx.fillStyle = 'rgba(160,220,255,' + (.14 * Math.min(1, S.freezeT)) + ')'; ctx.fillRect(0, 0, W, H); }
+  if (S.timeStopFx > 0) { ctx.fillStyle = 'rgba(180,140,255,' + (.2 * S.timeStopFx) + ')'; ctx.fillRect(0, 0, W, H); }
 
+  // прицел героя при перетаскивании
+  if (S.dragging && S.dragMoved && hover && S.hero && !S.hero.dead) {
+    ctx.strokeStyle = GOLD; ctx.lineWidth = 2; ctx.setLineDash([6, 5]);
+    ctx.beginPath(); ctx.moveTo(S.hero.x * CS, S.hero.y * CS); ctx.lineTo(hover.x * CS, hover.y * CS); ctx.stroke();
+    ctx.beginPath(); ctx.arc(hover.x * CS, hover.y * CS, .5 * CS, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+  }
   // прицел способности
   if (S.ability && hover) {
-    const a = S.ability, mx = hover.x, my = hover.y;
+    const a = S.ability, mx = hover.x * CS, my = hover.y * CS;
     ctx.strokeStyle = '#ffeb3b'; ctx.fillStyle = 'rgba(255,235,59,.12)'; ctx.lineWidth = 2; ctx.setLineDash([8, 6]);
-    if (a === 'air') { ctx.beginPath(); ctx.rect(mx - 4 * CS - CS * 1.1, my - CS * 1.1, 8 * CS + CS * 2.2, CS * 2.2); ctx.fill(); ctx.stroke(); }
-    else { ctx.beginPath(); ctx.arc(mx, my, a === 'meteor' ? CS * 1.9 : CS * 2.5, 0, 7); ctx.fill(); ctx.stroke(); }
+    if (a.id === 'air') { ctx.beginPath(); ctx.rect(mx - 5.1 * CS, my - 1.1 * CS, 10.2 * CS, 2.2 * CS); ctx.fill(); ctx.stroke(); }
+    else { ctx.beginPath(); ctx.arc(mx, my, (a.id === 'meteor' ? 1.9 : 2.5) * CS, 0, 7); ctx.fill(); ctx.stroke(); }
     ctx.setLineDash([]);
-    drawEmo(ABI[a].ic, mx, my, 26);
+    drawEmo(a.ic, mx, my, 24);
   }
 
-  // тексты
   ctx.textAlign = 'center';
   for (const t of S.texts) {
     ctx.globalAlpha = Math.min(1, t.life * 2); ctx.font = 'bold ' + t.sz + 'px Segoe UI';
-    ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.lineWidth = 3; ctx.strokeText(t.txt, t.x, t.y);
-    ctx.fillStyle = t.col; ctx.fillText(t.txt, t.x, t.y);
+    ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.lineWidth = 3; ctx.strokeText(t.txt, t.x * CS, t.y * CS);
+    ctx.fillStyle = t.col; ctx.fillText(t.txt, t.x * CS, t.y * CS);
   }
   ctx.globalAlpha = 1;
   ctx.restore();
 
-  // босс бар
   const boss = S.enemies.find(e => e.T.boss);
   if (boss) {
-    const bw = 360;
+    const bw = 380;
     ctx.font = 'bold 13px Segoe UI'; ctx.textAlign = 'center'; ctx.fillStyle = '#ffab91';
-    ctx.fillText('🐉 ДРАКОН — ' + Math.ceil(boss.hp) + ' / ' + Math.ceil(boss.max), W / 2, 18);
+    ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.lineWidth = 3;
+    const bt = boss.T.name.toUpperCase() + ' — ' + Math.ceil(boss.hp) + ' / ' + Math.ceil(boss.max);
+    ctx.strokeText(bt, W / 2, 18); ctx.fillText(bt, W / 2, 18);
     bar(W / 2 - bw / 2, 24, bw, 9, boss.hp / boss.max, '#ff5722');
   }
   if (S.banner) {
@@ -775,134 +1584,194 @@ function draw() {
     ctx.globalAlpha = a; ctx.font = 'bold 34px Segoe UI'; ctx.textAlign = 'center';
     ctx.strokeStyle = 'rgba(0,0,0,.8)'; ctx.lineWidth = 6; ctx.strokeText(S.banner.txt, W / 2, H / 2 - 40);
     ctx.fillStyle = S.banner.col; ctx.fillText(S.banner.txt, W / 2, H / 2 - 40);
+    if (S.banner.sub) { ctx.font = 'bold 16px Segoe UI'; ctx.lineWidth = 4; ctx.strokeText(S.banner.sub, W / 2, H / 2 - 12); ctx.fillStyle = '#fff'; ctx.fillText(S.banner.sub, W / 2, H / 2 - 12); }
     ctx.globalAlpha = 1;
   }
-  if (S.paused && S.started && !S.over) {
+  if (S.nukeFlash > 0) { ctx.fillStyle = 'rgba(255,242,204,' + Math.min(1, S.nukeFlash) * .85 + ')'; ctx.fillRect(0, 0, W, H); }
+  if (S.paused && S.started && !S.over && !overlay) {
     ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(0, 0, W, H);
     ctx.font = 'bold 40px Segoe UI'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.fillText('ПАУЗА', W / 2, H / 2);
   }
 }
 
-// ================== UI ==================
-const $ = id => document.getElementById(id);
-const shopBtn = {}, abBtn = {};
-TKEYS.forEach((k, i) => {
-  const T = TTYPES[k], b = document.createElement('div');
-  b.className = 'btn';
-  b.title = T.desc;
+// =====================================================================
+//  ИНТЕРФЕЙС БОЯ
+// =====================================================================
+const shopBtn = {}, abBtn = {}, itBtn = {};
+TOWERS.forEach((T, i) => {
+  const b = document.createElement('div');
+  b.className = 'btn'; b.title = T.desc;
   b.innerHTML = `<span class="key">${i + 1}</span><span class="ic">${T.ic}</span>${T.name}<br><span class="cost">${T.cost} 💰</span>`;
-  b.onclick = () => { S.ability = null; S.sel = null; S.place = S.place === k ? null : k; };
-  $('shop').appendChild(b); shopBtn[k] = b;
+  b.onclick = () => selectTowerType(T);
+  $('shop').appendChild(b); shopBtn[T.id] = b;
 });
 ABIL.forEach(a => {
   const b = document.createElement('div');
   b.className = 'btn';
-  b.title = a.desc;
-  b.innerHTML = `<span class="key">${a.key}</span><span class="ic">${a.ic}</span>${a.name}<div class="cdo"></div><div class="cdt"></div>`;
-  b.onclick = () => pressAbility(a.id);
+  b.innerHTML = `<span class="key">${a.key}</span><span class="ic"></span><span class="nm"></span><div class="cdo"></div><div class="cdt"></div>`;
+  b.onclick = () => pressAbility(a);
   $('abil').appendChild(b);
-  abBtn[a.id] = { b, cd: b.querySelector('.cdo'), t: b.querySelector('.cdt') };
+  abBtn[a.id] = { b, ic: b.querySelector('.ic'), nm: b.querySelector('.nm'), cd: b.querySelector('.cdo'), t: b.querySelector('.cdt') };
 });
-function pressAbility(id) {
-  if (!S.started || S.over) return;
-  const a = ABI[id];
-  if (S.abCd[id] > 0) return;
-  S.place = null; S.sel = null;
-  if (a.target) S.ability = S.ability === id ? null : id;
-  else { S.ability = null; useAbility(id); }
+ITEMS.forEach(it => {
+  const b = document.createElement('div');
+  b.className = 'item'; b.title = it.desc;
+  b.innerHTML = `<span class="ic">${it.ic}</span><span><b>${it.name}</b><br><small>${it.key} · в запасе: <span class="n">0</span></small></span>`;
+  b.onclick = () => useItem(it);
+  $('itemBar').appendChild(b); itBtn[it.id] = { b, n: b.querySelector('.n') };
+});
+
+function selectTowerType(T) {
+  if (!S || !S.started || S.over || overlay) return;
+  S.ability = null; S.sel = null; S.selHero = false;
+  S.place = S.place === T ? null : T;
+  Sfx.play('click');
 }
+function pressAbility(a) {
+  if (!S || !S.started || S.over || overlay || S.abCd[a.id] > 0) return;
+  S.place = null; S.sel = null; S.selHero = false;
+  if (a.target) S.ability = S.ability === a ? null : a;
+  else { S.ability = null; useAbility(a, 0, 0); }
+}
+function cancel() { if (!S) return; S.place = null; S.ability = null; S.sel = null; S.selHero = false; }
+
 $('startBtn').onclick = startWave;
-$('speedBtn').onclick = () => { S.speed = S.speed >= 3 ? 1 : S.speed + 1; };
-$('pauseBtn').onclick = () => { S.paused = !S.paused; };
+$('speedBtn').onclick = () => { if (S) S.speed = S.speed >= 3 ? 1 : S.speed + 1; };
+$('pauseBtn').onclick = () => { if (S) S.paused = !S.paused; };
+$('musicBtn').onclick = () => { Sfx.init(); Sfx.toggleMusic(); };
+$('soundBtn').onclick = () => { Sfx.init(); Sfx.toggleSound(); };
+$('menuBtn').onclick = goMenu;
 
 let lastInfo = '', lastNext = '';
 function waveSummary(list) {
   const cnt = {};
   list.forEach(t => cnt[t] = (cnt[t] || 0) + 1);
-  return Object.entries(cnt).map(([t, n]) => ETYPES[t].ic + '×' + n).join(' ');
+  return Object.entries(cnt).map(([t, n]) => ENEMIES[t].ic + '×' + n).join(' ');
 }
+const f1 = v => (Math.round(v * 10) / 10).toString().replace('.', ',');
+const f2 = v => v.toFixed(2).replace('.', ',');
+function row(n, v, nv) { return `<div class="row">${n}<b>${v}${nv !== undefined && nv !== null && nv !== v ? ' <span style="color:#69f0ae">→ ' + nv + '</span>' : ''}</b></div>`; }
+
 function ui() {
+  if (!S) return;
   $('lives').textContent = S.lives;
   $('gold').textContent = S.gold;
   $('wave').textContent = S.wave;
-  $('wmax').textContent = S.endless ? ' ∞' : '/' + MAXW;
+  $('wmax').textContent = S.endless ? ' / ∞' : ' / ' + S.maxWaves;
   $('kills').textContent = S.kills;
+  $('crys').textContent = Meta.crystals;
   $('speedBtn').textContent = 'x' + S.speed;
   $('pauseBtn').textContent = S.paused ? '▶' : '⏸';
+  $('musicBtn').style.opacity = Sfx.musicOn ? 1 : .4;
+  $('soundBtn').textContent = Sfx.soundOn ? '🔊' : '🔇';
   $('startBtn').disabled = S.inWave || S.over;
   $('startBtn').textContent = S.inWave ? '⚔ Идёт волна...' : S.autoT > 0 ? '▶ Через ' + Math.ceil(S.autoT) + '...' : '▶ Волна ' + (S.wave + 1) + ' (Пробел)';
-  const nx = S.inWave ? 'Осталось: ' + (S.queue.length + S.enemies.length) : 'Далее: ' + waveSummary(S.nextWave);
-  if (nx !== lastNext) { $('nextw').textContent = nx; lastNext = nx; }
-  for (const k of TKEYS) {
-    shopBtn[k].classList.toggle('dis', S.gold < TTYPES[k].cost);
-    shopBtn[k].classList.toggle('sel', S.place === k);
-  }
+  const nx = S.inWave ? 'Осталось: ' + (S.queue.length + S.enemies.length + S.pending.length) : 'Далее: ' + waveSummary(S.nextWave);
+  if (nx !== lastNext) { $('nextw').textContent = nx; $('nextw').title = nx; lastNext = nx; }
+  for (const T of TOWERS) { shopBtn[T.id].classList.toggle('dis', S.gold < T.cost); shopBtn[T.id].classList.toggle('sel', S.place === T); }
   for (const a of ABIL) {
     const o = abBtn[a.id], cd = S.abCd[a.id];
-    o.cd.style.height = (cd > 0 ? cd / a.cd * 100 : 0) + '%';
+    if (o.ic.textContent !== a.ic) o.ic.textContent = a.ic;
+    if (o.nm.textContent !== a.name) { o.nm.textContent = a.name; o.b.title = a.desc; }
+    o.cd.style.height = (cd > 0 ? cd / (a.cd * S.cdMult) * 100 : 0) + '%';
     o.t.textContent = cd > 0 ? Math.ceil(cd) : '';
-    o.b.classList.toggle('sel', S.ability === a.id);
-    o.b.classList.toggle('dis', a.id === 'hero' && !!S.hero);
+    o.b.classList.toggle('sel', S.ability === a);
+    o.b.classList.toggle('dis', a.id === 'slam' && (!S.hero || S.hero.dead));
   }
-  // инфо
+  for (const it of ITEMS) { const n = Meta.items(it.id); itBtn[it.id].n.textContent = n; itBtn[it.id].b.classList.toggle('dis', n <= 0); }
+
   let html;
   if (S.sel) {
-    const t = S.sel, T = TTYPES[t.type], st = tstat(t), uc = upgCost(t);
-    const nt = t.lvl < MAXLVL ? tstat({ ...t, lvl: t.lvl + 1 }) : null;
-    const row = (n, v, nv) => `<div class="row">${n}<b>${v}${nv !== undefined && nv !== v ? ' <span style="color:#69f0ae">→ ' + nv + '</span>' : ''}</b></div>`;
-    html = `<div class="t">${T.ic} ${T.name} <span class="muted">ур. ${t.lvl}/${MAXLVL}</span></div>
-      ${row('Урон (' + (T.type === 'phys' ? 'физ' : 'маг') + ')', Math.round(st.dmg), nt && Math.round(nt.dmg))}
-      ${row('Дальность', (st.range / CS).toFixed(1), nt && (nt.range / CS).toFixed(1))}
-      ${row('Выстр./сек', (1 / st.cd).toFixed(2), nt && (1 / nt.cd).toFixed(2))}
-      ${st.cleave ? row('Целей', st.cleave, nt && nt.cleave) : ''}
-      ${st.chain ? row('Цепь', st.chain, nt && nt.chain) : ''}
-      ${st.slow ? row('Замедление', Math.round(st.slow * 100) + '%', nt && Math.round(nt.slow * 100) + '%') : ''}
-      <div class="acts">
-        <button class="up" onclick="upgradeSel()" ${!uc || S.gold < uc ? 'disabled' : ''}>${uc ? '⬆ ' + uc + ' 💰 (U)' : 'Макс.'}</button>
-        <button class="sell" onclick="sellSel()">Продать ${sellVal(t)} (X)</button>
-      </div>`;
+    const t = S.sel, T = t.T, st = tstat(t), uc = upgCost(t);
+    const nt = t.lvl < MAXLVL ? stat(T, t.lvl + 1, t.spec) : null;
+    const head = `<div class="t">${T.ic} ${T.name} <span class="muted">ур. ${t.lvl}/${MAXLVL}${t.spec ? ' · ' + T.specs[t.spec - 1][0] : ''}</span></div>`;
+    let rows = '';
+    if (T.mine) rows = row('Доход за волну', MINE_INCOME[t.lvl - 1], nt ? MINE_INCOME[t.lvl] : null);
+    else if (T.barracks) rows = row('Урон бойца', Math.round(st.dmg), nt && Math.round(nt.dmg)) + row('HP бойца', Math.round(st.unitHp), nt && Math.round(nt.unitHp)) + row('Удар/сек', f2(1 / st.cd), nt && f2(1 / nt.cd));
+    else {
+      rows = row('Урон (' + (T.type === 'phys' ? 'физ' : 'маг') + ')', Math.round(st.dmg), nt && Math.round(nt.dmg))
+        + row('Дальность', f1(st.range), nt && f1(nt.range)) + row(T.id === 'frost' && st.aura ? 'Импульс/сек' : 'Выстр./сек', f2(1 / st.cd), nt && f2(1 / nt.cd))
+        + (st.chain ? row('Цепь', st.chain, nt && nt.chain) : '') + (st.slow ? row('Замедление', Math.round(st.slow * 100) + '%', nt && Math.round(nt.slow * 100) + '%') : '')
+        + (st.multi > 1 ? row('Целей', st.multi) : '');
+    }
+    rows += row('Прочность', Math.round(t.hpK * 100) + '%');
+    let acts;
+    if (t.lvl < MAXLVL) acts = `<button class="up" onclick="upgradeSel()" ${S.gold < uc ? 'disabled' : ''}>▲ ${uc} 💰 (U)</button>`;
+    else if (T.specs && !t.spec) acts = T.specs.map((s, i) => `<button class="spec" title="${s[1]}" onclick="pickSpec(${i + 1})" ${S.gold < T.specCost ? 'disabled' : ''}>${s[0]}<br>${T.specCost} 💰</button>`).join('');
+    else acts = `<button class="up" disabled>Максимум</button>`;
+    acts += `<button class="sell" onclick="sellSel()">Продать ${sellVal(t)} (X)</button>`;
+    if (t.hpK < 1) acts += `<button class="rep" onclick="repairSel()" ${S.gold < repairCost(t) ? 'disabled' : ''}>🔧 Починить ${repairCost(t)} 💰</button>`;
+    let extra = '';
+    if (t.lvl >= MAXLVL && T.specs && !t.spec) extra = '<p class="muted">Выбери специализацию:<br>' + T.specs.map(s => '<b style="color:#ce93d8">' + s[0] + '</b> — ' + s[1]).join('<br>') + '</p>';
+    else if (t.spec) extra = '<p class="muted">' + T.specs[t.spec - 1][1] + '</p>';
+    html = head + rows + `<div class="acts">${acts}</div>` + extra;
+  } else if (S.selHero && S.hero) {
+    const h = S.hero, HD = h.H;
+    html = `<div class="t">${HD.ic} ${HD.name} <span class="muted">ур. ${h.level}/${HERO_MAXLVL}</span></div>
+      ${row('HP', h.dead ? 'пал(а)' : Math.round(h.hp) + ' / ' + Math.round(h.max))}
+      ${row('Урон', Math.round(h.dmg) + (HD.splash ? ' по площади' : ''))}
+      ${row('Удар/сек', f2(1 / HD.atkCd))}
+      ${row(HD.range ? 'Дальность' : 'Держит врагов', HD.range ? f1(HD.range) : HD.blocks)}
+      ${row('Опыт', h.level >= HERO_MAXLVL ? 'макс.' : Math.floor(h.xp) + ' / ' + xpNeed(h.level))}
+      <p class="muted">${HD.desc}</p><p class="muted">W — ${HD.abil}: ${HD.abilDesc}</p>
+      <p class="muted">Кликни по карте или перетащи героя — он пойдёт туда.</p>`;
   } else if (S.place) {
-    const T = TTYPES[S.place];
-    html = `<div class="t">${T.ic} ${T.name}</div><div class="row">Цена<b>${T.cost} 💰</b></div>
-      <div class="row">Урон<b>${T.dmg} ${T.type === 'phys' ? 'физ' : 'маг'}</b></div><div class="row">Дальность<b>${T.range}</b></div>
-      <p class="muted">${T.desc}</p><p class="muted">Кликни на траву, чтобы построить. ПКМ — отмена.</p>`;
+    const T = S.place;
+    html = `<div class="t">${T.ic} ${T.name}</div>${row('Цена', T.cost + ' 💰')}
+      ${T.mine ? row('Доход за волну', MINE_INCOME[0]) : T.barracks ? row('Бойцов', 3) + row('Урон бойца', T.dmg) : row('Урон', T.dmg + ' ' + (T.type === 'phys' ? 'физ' : 'маг')) + row('Дальность', T.range)}
+      <p class="muted">${T.desc}</p><p class="muted">Кликни по свободной клетке, чтобы построить. ПКМ — отмена.</p>`;
   } else if (S.ability) {
-    const a = ABI[S.ability];
+    const a = S.ability;
     html = `<div class="t">${a.ic} ${a.name}</div><p>${a.desc}</p><p class="muted">Кликни по карте для удара. ПКМ — отмена.</p>`;
   } else {
-    html = `<div class="t">🏰 Оборона</div><p class="muted">Выбери башню в магазине и кликни на траву рядом с дорогой. Кликни на башню, чтобы прокачать или продать.</p>
-      <p class="muted">🗡 Физ. урон режется бронёй (орки, тролли, призраки). ✨ Магия режется маг. защитой (шаманы).</p>
-      <p class="muted">За каждую отбитую волну — бонус золота.</p>`;
+    html = `<div class="t">👑 ${level.name}</div><p class="muted">Строй башни у дороги, качай до 4 уровня и выбирай специализацию. Казарма выпускает бойцов, шахта приносит золото.</p>
+      <p class="muted">Рыцари, тролли, големы, горгульи и боссы ломают башни по пути — чини их. Летуны (🦇🦅🐲) не останавливаются бойцами.</p>
+      <p class="muted">Героя таскай мышкой. После волны капают проценты: ${Math.round(S.interest * 100)}% от золота.</p>`;
   }
   if (html !== lastInfo) { $('info').innerHTML = html; lastInfo = html; }
 }
 
-// ================== ВВОД ==================
-let hover = null;
+// =====================================================================
+//  ВВОД
+// =====================================================================
 function mpos(ev) {
   const r = cv.getBoundingClientRect();
-  const x = (ev.clientX - r.left) * W / r.width, y = (ev.clientY - r.top) * H / r.height;
-  return { x, y, c: Math.floor(x / CS), r: Math.floor(y / CS) };
+  const x = (ev.clientX - r.left) / r.width * COLS, y = (ev.clientY - r.top) / r.height * ROWS;
+  return { x, y, c: Math.floor(x), r: Math.floor(y) };
+}
+function clickMap(x, y) {
+  if (S.ability) { if (useAbility(S.ability, x, y)) S.ability = null; return; }
+  const c = Math.floor(x), r = Math.floor(y), t = towerAt(c, r);
+  if (t) { S.sel = t; S.place = null; S.selHero = false; Sfx.play('click'); return; }
+  if (S.place) { build(S.place, c, r); return; }
+  if (S.selHero && S.hero && !S.hero.dead) { sendHero(x, y); return; }
+  S.sel = null; S.selHero = false;
 }
 cv.addEventListener('mousemove', ev => { hover = mpos(ev); });
 cv.addEventListener('mouseleave', () => { hover = null; });
-cv.addEventListener('contextmenu', ev => { ev.preventDefault(); cancel(); });
+cv.addEventListener('contextmenu', ev => ev.preventDefault());
 cv.addEventListener('mousedown', ev => {
-  if (ev.button !== 0 || !S.started || S.over) return;
+  Sfx.init();
+  if (overlay || !S || !S.started || S.over) return;
+  if (ev.button === 2) { cancel(); return; }
+  if (ev.button !== 0) return;
   const m = mpos(ev);
-  if (S.ability) { if (useAbility(S.ability, m.x, m.y)) S.ability = null; return; }
-  const t = towerAt(m.c, m.r);
-  if (t) { S.sel = t; S.place = null; return; }
-  if (S.place) { build(S.place, m.c, m.r); return; }
-  S.sel = null;
+  if (!S.ability && !S.place && tryGrabHero(m.x, m.y)) return;
+  clickMap(m.x, m.y);
 });
-function cancel() { S.place = null; S.ability = null; S.sel = null; }
+window.addEventListener('mousemove', ev => { if (S && S.dragging) { const m = mpos(ev); hover = m; dragHero(m.x, m.y); } });
+window.addEventListener('mouseup', ev => { if (S && S.dragging) { const m = mpos(ev); releaseHero(m.x, m.y); } });
+window.addEventListener('pointerdown', () => Sfx.init(), { once: false });
 window.addEventListener('keydown', ev => {
-  if (!S.started || S.over) return;
+  Sfx.init();
   const c = ev.code;
-  if (c.startsWith('Digit')) { const i = +c.slice(5) - 1; if (TKEYS[i]) { S.ability = null; S.sel = null; S.place = S.place === TKEYS[i] ? null : TKEYS[i]; } }
-  const a = ABIL.find(a => a.code === c);
-  if (a) pressAbility(a.id);
+  if (/^F[1-4]$/.test(c)) ev.preventDefault();
+  if (c === 'KeyM') { Sfx.toggleMusic(); return; }
+  if (c === 'KeyN') { Sfx.toggleSound(); return; }
+  if (overlay || !S || !S.started || S.over) return;
+  if (c.startsWith('Digit')) { const T = TOWERS[+c.slice(5) - 1]; if (T) selectTowerType(T); }
+  const a = ABIL.find(a => a.code === c); if (a) pressAbility(a);
+  const it = ITEMS.find(it => it.key === c); if (it) useItem(it);
   if (c === 'Space') { ev.preventDefault(); startWave(); }
   if (c === 'Escape') cancel();
   if (c === 'KeyU') upgradeSel();
@@ -910,45 +1779,166 @@ window.addEventListener('keydown', ev => {
   if (c === 'KeyP') S.paused = !S.paused;
 });
 
-// ================== ЭКРАНЫ ==================
-function showOverlay(html) { $('ovBox').innerHTML = html; $('overlay').style.display = 'flex'; }
+// =====================================================================
+//  ЭКРАНЫ: меню, магазин, герои, брифинг, итоги
+// =====================================================================
+function showOverlay(html, width) {
+  const box = $('ovBox');
+  box.style.width = width ? width + 'px' : '';
+  box.innerHTML = html; $('overlay').style.display = 'flex'; fit();
+}
 function hideOverlay() { $('overlay').style.display = 'none'; }
-function startScreen() {
-  const mons = Object.values(ETYPES).map(e => `<div>${e.ic} <b>${e.name}</b> — ${e.note}</div>`).join('');
-  showOverlay(`<h1>🏰 Оборона Замка</h1>
-    <p>Монстры лезут из портала и прут по дороге к замку. Каждый, кто пересечёт <b style="color:#ff5252">красную линию</b>, отнимает здоровье стены. Ноль ❤ — замок пал.</p>
-    <p>Строй башни 🏹⚔️🔮💣❄️⚡, прокачивай их до 4 уровня и вызывай спецсредства: 🌩️ тесла-разряд, 🦸 супергерой, 🧊 заморозка, ✈️ авиаудар, ☄️ метеорит, 🛠️ ремонт.</p>
-    <div class="mons">${mons}</div>
-    <p>Продержись <b>${MAXW} волн</b>. Рекорд: волна <b>${localStorage.getItem('cd_best') || 0}</b></p>
-    <div class="btns"><button id="go">⚔ В бой!</button></div>`);
-  $('go').onclick = () => { hideOverlay(); S.started = true; };
+const starsHtml = (n, sz) => `<span class="stars"${sz ? ' style="font-size:' + sz + 'px"' : ''}>${[0, 1, 2].map(i => i < n ? '★' : '<span class="off">★</span>').join('')}</span>`;
+function drawThumbs() {
+  document.querySelectorAll('canvas[data-l]').forEach(c => {
+    const i = +c.dataset.l, g = c.getContext('2d');
+    c.width = c.clientWidth * DPR; c.height = c.clientWidth * (H / W) * DPR;
+    g.drawImage(levelBg(i), 0, 0, c.width, c.height);
+    if (i >= Meta.unlocked) { g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(0, 0, c.width, c.height); }
+  });
 }
-function saveBest() { const b = +(localStorage.getItem('cd_best') || 0); if (S.wave > b) localStorage.setItem('cd_best', S.wave); }
-function gameOver() {
-  S.over = true; saveBest();
-  setTimeout(() => {
-    showOverlay(`<h1>💀 Замок пал!</h1><p>Монстры прорвались за красную линию на волне <b>${S.wave}</b>.</p>
-      <p>Убито монстров: <b>${S.kills}</b> · Рекорд: волна <b>${localStorage.getItem('cd_best')}</b></p>
-      <div class="btns"><button id="again">🔄 Ещё раз</button></div>`);
-    $('again').onclick = restart;
-  }, 600);
-}
-function victory() {
-  S.over = true; saveBest();
-  showOverlay(`<h1>🏆 Победа!</h1><p>Ты отбил все ${MAXW} волн. Замок стоит!</p><p>Убито монстров: <b>${S.kills}</b></p>
-    <div class="btns"><button id="endless">♾ Продолжить (бесконечный режим)</button><button class="alt" id="again">🔄 Заново</button></div>`);
-  $('again').onclick = restart;
-  $('endless').onclick = () => { S.endless = true; S.over = false; hideOverlay(); };
-}
-function restart() { reset(); S.started = true; hideOverlay(); lastInfo = ''; }
+function chapterStars(ch) { let s = 0; for (let i = ch * LPC; i < (ch + 1) * LPC; i++) s += Meta.stars(i); return s; }
+function chapterOpen(ch) { return ch * LPC < Meta.unlocked; }
 
-// ================== СТАРТ ==================
-reset();
-startScreen();
+function showMenu() {
+  overlay = 'menu';
+  const nCh = CHAPTERS.length;
+  if (menuPage < 0) menuPage = Math.min(nCh - 1, Math.floor((Meta.unlocked - 1) / LPC));
+  const ch = CHAPTERS[menuPage];
+  const tabs = CHAPTERS.map((c, i) => `<button class="tab ${i === menuPage ? 'on' : ''}" onclick="menuPage=${i};showMenu()"><b>Глава ${c.num}. ${c.name}</b><br>${chapterOpen(i) ? 'звёзд ' + chapterStars(i) + '/12' : '🔒 закрыто'}</button>`).join('');
+  let cards = '';
+  for (let i = menuPage * LPC; i < (menuPage + 1) * LPC; i++) {
+    const L = LEVELS[i], open = i < Meta.unlocked;
+    cards += `<div class="card"><canvas data-l="${i}"></canvas>${open ? '' : '<div class="lock"><span>🔒</span></div>'}
+      <div class="nm">${i + 1}. ${L.name}</div><div class="ds">${L.desc}</div>
+      <div class="muted">Волн: ${L.waves} · Здоровье врагов x${L.hpMul.toFixed(2).replace('.', ',')}${L.bonusGold ? ' · +' + L.bonusGold + ' 💰' : ''}</div>
+      <div class="rw">Награда: до ${L.reward + 45} 💎${Meta.bestWave(i) ? ' · рекорд: волна ' + Meta.bestWave(i) : ''}</div>
+      ${starsHtml(Meta.stars(i))}
+      <button class="ob" ${open ? '' : 'disabled'} onclick="openStory(${i})">${open ? (Meta.stars(i) ? 'Сыграть снова' : 'Играть') : 'Закрыто'}</button></div>`;
+  }
+  showOverlay(`<div style="display:flex;align-items:flex-start;gap:12px"><div style="flex:1"><h1>🏰 Оборона Замка</h1>
+      <p style="margin:0">Выбери уровень. За победы — кристаллы, за кристаллы — вечные улучшения, супертовары и герои.</p></div>
+      <span class="crys">💎 ${Meta.crystals}</span></div>
+    <div class="tabs"><button class="arrow" onclick="menuPage=Math.max(0,menuPage-1);showMenu()">‹</button>${tabs}<button class="arrow" onclick="menuPage=Math.min(${nCh - 1},menuPage+1);showMenu()">›</button></div>
+    <div class="muted">Глава ${ch.num}. ${ch.name} — ${ch.desc}</div>
+    <div class="cards">${cards}</div>
+    <div class="btns"><button class="ob teal" onclick="showShop()">💎 Магазин кристаллов</button><button class="ob orange" onclick="heroesBack='menu';showHeroes()">🦸 Герои</button>
+      <span style="flex:1"></span><span class="muted" style="align-self:center">M — музыка · N — звуки</span><button class="ob alt" onclick="resetProgress()">Сбросить прогресс</button></div>`, 1180);
+  drawThumbs();
+}
+function resetProgress() {
+  if (!confirm('Стереть весь прогресс: уровни, звёзды, кристаллы, улучшения и героев?')) return;
+  Meta.reset(); menuPage = -1; showMenu();
+}
+function grant() { Meta.crystals += 1000; Sfx.play('coin'); }
+
+function showShop() {
+  overlay = 'shop';
+  const ups = UPGRADES.map(u => {
+    const r = Meta.rank(u.id), max = r >= u.maxRank, c = Meta.upCost(u);
+    return `<div class="shopc"><span class="ic">${u.ic}</span><div class="bd"><b>${u.name}</b><br>${u.desc}
+      <div class="pips">${Array.from({ length: u.maxRank }, (_, i) => `<i class="${i < r ? 'on' : ''}"></i>`).join('')}</div>
+      <button class="ob teal" style="width:100%;padding:7px" ${max || Meta.crystals < c ? 'disabled' : ''} onclick="Meta.buyUpgrade(UPGRADES[${UPGRADES.indexOf(u)}])&&Sfx.play('levelup');showShop()">${max ? 'Максимум' : 'Купить за ' + c + ' 💎'}</button></div></div>`;
+  }).join('');
+  const its = ITEMS.map((it, i) => `<div class="shopc"><span class="ic">${it.ic}</span><div class="bd"><b>${it.name}</b> <span style="color:#ffd54a;float:right">в запасе: ${Meta.items(it.id)}</span><br>${it.desc}<br>
+      <button class="ob teal" style="margin-top:6px;padding:7px 16px" ${Meta.crystals < it.cost ? 'disabled' : ''} onclick="Meta.buyItem(ITEMS[${i}])&&Sfx.play('coin');showShop()">Купить за ${it.cost} 💎</button></div></div>`).join('');
+  showOverlay(`<div style="display:flex;align-items:center;gap:14px"><h1 style="flex:1">💎 Магазин кристаллов</h1><span class="crys">💎 ${Meta.crystals}</span>
+      <button class="ob purple" onclick="grant();showShop()">Накрутить +1000</button></div>
+    <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:18px;margin-top:10px">
+      <div><div class="muted" style="margin-bottom:6px">ВЕЧНЫЕ УЛУЧШЕНИЯ (действуют на всех уровнях)</div><div class="grid2">${ups}</div></div>
+      <div><div class="muted" style="margin-bottom:6px">СУПЕРТОВАРЫ (одноразовые, F1-F4 в бою)</div><div style="display:flex;flex-direction:column;gap:10px">${its}</div></div>
+    </div>
+    <div class="btns"><button class="ob alt" onclick="showMenu()">← Назад</button></div>`, 1100);
+}
+
+function showHeroes() {
+  overlay = 'heroes';
+  const sel = Meta.hero;
+  const cards = HEROES.map((h, i) => {
+    const own = Meta.heroOwned(h), on = sel === h.id;
+    const btn = on ? '<button class="ob" disabled>✔ Выбран</button>'
+      : own ? `<button class="ob" onclick="Meta.hero='${h.id}';Sfx.play('click');showHeroes()">Выбрать</button>`
+      : `<button class="ob teal" ${Meta.crystals < h.cost ? 'disabled' : ''} onclick="if(Meta.buyHero(HEROES[${i}])){Meta.hero='${h.id}';Sfx.play('levelup')}showHeroes()">Купить за ${h.cost} 💎</button>`;
+    return `<div class="hcard ${on ? 'on' : ''}"><div class="big" style="${h.filt ? 'filter:' + h.filt : ''}">${h.ic}</div><div class="nm">${h.name}</div><div class="tl">${h.title}</div>
+      <div>${h.desc}</div>
+      ${[['HP', h.hp], ['Урон', h.dmg + (h.splash ? ' (площадь)' : '')], ['Удар/сек', f2(1 / h.atkCd)], [h.range ? 'Дальность' : 'Держит', h.range ? f1(h.range) : h.blocks || '—'], ['Скорость', f1(h.speed)], ['Возрождение', h.respawn + ' сек']]
+        .map(([a, b]) => `<div class="row">${a}<b>${b}</b></div>`).join('')}
+      <div style="margin-top:4px"><b style="color:${h.col}">W — ${h.abil}</b><br>${h.abilDesc}</div>
+      <div class="sp"></div>${btn}</div>`;
+  }).join('');
+  showOverlay(`<div style="display:flex;align-items:center;gap:14px"><h1 style="flex:1">🦸 Герои</h1><span class="crys">💎 ${Meta.crystals}</span>
+      <button class="ob purple" onclick="grant();showHeroes()">Накрутить +1000</button></div>
+    <p>Герой идёт в бой с тобой на каждый уровень, растёт в уровнях за убийства рядом с ним и возрождается после смерти. Летающие герои бьют летунов. Таскай героя мышкой.</p>
+    <div class="hcards">${cards}</div>
+    <div class="btns"><button class="ob alt" onclick="${heroesBack === 'story' ? 'openStory(storyLevel)' : 'showMenu()'}">← Назад</button></div>`, 1240);
+}
+
+let storyLevel = 0;
+function openStory(i) {
+  overlay = 'story'; storyLevel = i;
+  const L = LEVELS[i], ch = Math.floor(i / LPC), C = CHAPTERS[ch], H0 = heroById(Meta.hero);
+  const fav = (L.favor || []).map(id => { const E = ENEMIES[id]; return `<span>${E.ic} ${E.name}${E.fly ? ' <b style="color:#80d8ff">летает</b>' : ''}</span>`; }).join('');
+  const flyers = (L.favor || []).some(id => ENEMIES[id].fly) || i >= 12;
+  showOverlay(`${i % LPC === 0 ? `<h2>Глава ${C.num}. ${C.name}</h2><div class="intro">${C.intro}</div>` : ''}
+    <div style="display:flex;gap:18px;align-items:flex-start">
+      <div style="width:330px;flex:none"><canvas data-l="${i}" style="width:330px;border-radius:8px;display:block"></canvas>
+        <div class="muted" style="margin-top:6px">Волн: ${L.waves} · здоровье врагов x${L.hpMul.toFixed(2).replace('.', ',')}${L.bonusGold ? ' · стартовое золото +' + L.bonusGold : ''}</div></div>
+      <div style="flex:1"><h1>${i + 1}. ${L.name}</h1><p>${L.story}</p>
+        ${fav ? '<div class="muted">Чаще обычного:</div><div class="fav">' + fav + '</div>' : ''}
+        ${flyers ? '<div class="warn">⚠ Будут летуны: бойцы казармы и пеший рыцарь их не остановят. Ставь лучников, магов, теслу и бери летающего героя.</div>' : ''}
+        <div style="display:flex;align-items:center;gap:10px;background:#2c3140;border-radius:8px;padding:8px 12px;margin-top:8px">
+          <span style="font-size:34px;${H0.filt ? 'filter:' + H0.filt : ''}">${H0.ic}</span><div style="flex:1"><b>${H0.name}</b><br><span class="muted">${H0.title} · W — ${H0.abil}</span></div>
+          <button class="ob orange" style="padding:7px 14px" onclick="heroesBack='story';showHeroes()">Сменить героя</button></div>
+      </div>
+    </div>
+    <div class="btns"><button class="ob" onclick="startLevel(${i})">⚔ В бой!</button><button class="ob alt" onclick="showMenu()">← Назад</button></div>`, 900);
+  drawThumbs();
+}
+
+function showVictory() {
+  const ch = Math.floor(levelIdx / LPC), endCh = (levelIdx + 1) % LPC === 0, next = levelIdx + 1 < LEVELS.length;
+  showOverlay(`<h1>🏆 Победа!</h1>
+    <p>«${level.name}» удержан: все ${S.maxWaves} волн отбиты. Стена: ${S.lives} / ${S.maxLives}.</p>
+    <div>${starsHtml(S.lastStars, 44)}</div>
+    <p>Награда: <b class="crys">+${S.lastReward} 💎</b> (уровень ${level.reward} + звёзды ${S.lastStars * 15}${S.bossKills ? ' + боссы ' + S.bossKills * 10 : ''})</p>
+    <p class="muted">Убито монстров: ${S.kills} · башен потеряно: ${S.towersLost}</p>
+    ${endCh ? `<h2 style="margin-top:12px;color:#ffd54a">ГЛАВА ${CHAPTERS[ch].num} ЗАВЕРШЕНА</h2><div class="outro">${CHAPTERS[ch].outro}</div>` : ''}
+    <div class="btns">${next ? `<button class="ob" onclick="openStory(${levelIdx + 1})">Следующий уровень ▶</button>` : ''}
+      <button class="ob purple" onclick="continueEndless()">♾ Бесконечный режим</button>
+      <button class="ob alt" onclick="startLevel(levelIdx)">🔄 Заново</button><button class="ob alt" onclick="goMenu()">Меню</button></div>`, 680);
+}
+function showGameOver() {
+  overlay = 'gameover';
+  showOverlay(`<h1>💀 Замок пал!</h1><p>Монстры прорвались за красную линию на волне <b>${S.wave}</b>${S.endless ? ' (бесконечный режим)' : ' из ' + S.maxWaves}.</p>
+    <p>Убито монстров: <b>${S.kills}</b> · рекорд уровня: волна <b>${Meta.bestWave(levelIdx)}</b></p>
+    <p>Утешительный приз: <b class="crys">+${S.lastReward} 💎</b></p>
+    <div class="btns"><button class="ob" onclick="startLevel(levelIdx)">🔄 Ещё раз</button><button class="ob teal" onclick="showShop()">💎 Магазин</button><button class="ob alt" onclick="goMenu()">Меню</button></div>`, 600);
+}
+
+// =====================================================================
+//  МАСШТАБ ПОД ОКНО И ЦИКЛ
+// =====================================================================
+function fit() {
+  const wrap = $('wrap'), ww = wrap.offsetWidth, wh = wrap.offsetHeight;
+  const k = Math.min(1.25, innerWidth / ww, innerHeight / wh);
+  wrap.style.transform = `scale(${k})`;
+  wrap.style.left = Math.max(0, (innerWidth - ww * k) / 2) + 'px';
+  wrap.style.top = Math.max(0, (innerHeight - wh * k) / 2) + 'px';
+  const box = $('ovBox');
+  const bk = Math.min(1, (innerWidth - 20) / (box.offsetWidth || 1), (innerHeight - 20) / (box.offsetHeight || 1));
+  box.style.transform = bk < 1 ? `scale(${bk})` : '';
+}
+window.addEventListener('resize', fit);
+if (window.ResizeObserver) { const ro = new ResizeObserver(() => fit()); ro.observe($('wrap')); ro.observe($('ovBox')); }
+
+loadLevel(0); resetGame();
+showMenu();
+fit();
 let last = performance.now();
 function loop(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
-  if (S.started && !S.paused && !S.over) for (let i = 0; i < S.speed; i++) update(dt);
+  if (S && S.started && !S.paused && !S.over && !overlay) for (let i = 0; i < S.speed && !S.over; i++) step(dt);
+  if (overDelay > 0) { overDelay -= dt; if (overDelay <= 0 && S.over && overlay !== 'victory') showGameOver(); }
   draw(); ui();
   requestAnimationFrame(loop);
 }
